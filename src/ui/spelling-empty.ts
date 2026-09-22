@@ -1,27 +1,8 @@
 import type { App } from '../app';
 import { t } from '@core/i18n';
-import { startRound, type Round } from '@core/lib/spelling';
 import { el, button } from './dom';
 import type { BooksChange } from './practice-books';
 import { spellingBar } from './spelling-bar';
-
-/**
- * 用挑到的那幾本開一輪。挑到的本一張卡都拿不出來時，回傳的一輪一開始就是結束的
- * （`isRoundOver()` 為真），由呼叫端決定要怎麼講那句話。
- *
- * 進拼字、按「再一輪」、在標題列換了單字本，三條路都走這一段——各抄一份的話，
- * 改了出題資格只有一邊會跟著動。
- *
- * **不借 `cardsInBooks()`。** 它住在 `storage.ts`，而拼字整條線一行都不 import 那支
- * （`ADR-0021`，票 03 的測試有守門）。這個過濾只有一行，抄比破例划算。
- */
-export function openRound(app: App, bookIds: readonly string[]): Round {
-  const wanted = new Set(bookIds);
-  return startRound(
-    app.data.cards.filter((card) => wanted.has(card.bookId)),
-    app.random,
-  );
-}
 
 /**
  * 標題列膠囊上的那幾本一題都出不了（本身是空的，或全是有漢字卻沒標讀音的卡）：

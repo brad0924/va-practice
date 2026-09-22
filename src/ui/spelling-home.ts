@@ -1,7 +1,7 @@
 import type { App } from '../app';
-import { isRoundOver, type Round } from '@core/lib/spelling';
+import { isRoundOver, startRound, type Round } from '@core/lib/spelling';
 import type { BooksChange } from './practice-books';
-import { noBooksView, noCardsView, openRound } from './spelling-books';
+import { noBooksView, noCardsView } from './spelling-empty';
 import { spellingSummaryView } from './spelling-summary';
 import { spellingView } from './spelling-view';
 
@@ -131,4 +131,22 @@ export function spellingHome(app: App): HTMLElement {
   }
 
   return current;
+}
+
+/**
+ * 用挑到的那幾本開一輪。挑到的本一張卡都拿不出來時，回傳的一輪一開始就是結束的
+ * （`isRoundOver()` 為真），由呼叫端決定要怎麼講那句話。
+ *
+ * 只有 `roundPage()` 叫它。原本放在挑書頁那支，挑書頁拿掉之後搬來這裡：
+ * 開一輪歸入口這支管，問答那邊也是住在 `quiz-home.ts`（`web-tab-bar/03`）。
+ *
+ * **不借 `cardsInBooks()`。** 它住在 `storage.ts`，而拼字整條線一行都不 import 那支
+ * （`ADR-0021`，票 03 的測試有守門）。這個過濾只有一行，抄比破例划算。
+ */
+function openRound(app: App, bookIds: readonly string[]): Round {
+  const wanted = new Set(bookIds);
+  return startRound(
+    app.data.cards.filter((card) => wanted.has(card.bookId)),
+    app.random,
+  );
 }

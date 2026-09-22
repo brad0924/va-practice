@@ -6,7 +6,7 @@ import { quizBar } from './quiz-bar';
 
 /**
  * 開不出一輪時整頁換成的說明，`reason` 是哪一種原因（`web-tab-bar/02`）。樣子比照拼字那一頁
- * （`spelling-books.ts` 的 `noCardsView()`）。
+ * （`spelling-empty.ts` 的 `noCardsView()`）。
  *
  * 原因有三種，都在 `quiz-home.ts` 判：挑到的本裡沒有寫了釋義的卡、整個 app 湊不出四個釋義
  * 又沒設金鑰、請 Gemini 補選項沒補成。原本那一句印在挑書頁上（票 04），挑書頁拿掉之後改成整頁。
@@ -27,7 +27,7 @@ export function noCardsView(app: App, reason: Key, books: BooksChange): HTMLElem
 }
 
 /**
- * 一本單字本都沒有：整頁換成指路，比照拼字零本那一頁（`spelling-books.ts` 的 `noBooksView()`）。
+ * 一本單字本都沒有：整頁換成指路，比照拼字零本那一頁（`spelling-empty.ts` 的 `noBooksView()`）。
  * 標題列與分段切換照樣是同一組，同一個位置的東西才不會忽有忽無；標題列中間留空。
  */
 export function noBooksView(app: App): HTMLElement {

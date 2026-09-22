@@ -12,6 +12,13 @@ import { el, button } from './dom';
  * 選了什麼由呼叫端存回 AppData；這裡另留一份副本用來重畫勾選狀態。
  * 這顆在場的時候沒有別人會改這一組，離開畫面再回來時整個元件會重建，
  * 因此副本不會與 AppData 那份走散。
+ *
+ * 拼字與問答標題列那顆也是這顆，經過 `practice-books.ts` 包一層（`web-tab-bar/02`）。
+ * 那兩處挑的本**不叫範圍**（`CONTEXT.md` 把「拼字範圍」「問答範圍」列為避用），
+ * 存的也不是 AppData，是這台裝置自己那一格（`app.spellingBooks`、`app.quizBooks`），
+ * 不隨備份走（`ADR-0021`）。用法也不同：勾選不是每勾一下就存，收起選單時才比對；
+ * 使用者在確認時按取消，呼叫端會把整顆換成一顆新的，拿本機那一格重建。
+ * 副本不會走散的前提照樣成立——要退回去，就是靠重建。
  */
 export interface BookFilterOptions {
   books: readonly Book[];

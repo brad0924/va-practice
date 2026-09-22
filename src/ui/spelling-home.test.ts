@@ -489,8 +489,8 @@ function reachable(entry: string): string[] {
  * 兩種練法都不動排程、成績都不落地，理由同一份（`ADR-0021`）。
  */
 describe.each([
-  ['拼字', 'spelling-home', ['spelling-home', 'spelling-books', 'spelling-summary', 'spelling-view', 'practice-books']],
-  ['問答', 'quiz-home', ['quiz-home', 'quiz-books', 'quiz-summary', 'quiz-view', 'practice-books']],
+  ['拼字', 'spelling-home', ['spelling-home', 'spelling-empty', 'spelling-summary', 'spelling-view', 'practice-books']],
+  ['問答', 'quiz-home', ['quiz-home', 'quiz-empty', 'quiz-summary', 'quiz-view', 'practice-books']],
 ])('%s這一條線碰不到的東西', (_, entry, pages) => {
   it('成績不落地：入口與它一路接得到的每一支畫面，都不 import storage.ts', () => {
     // spec 決定 26 與 `ADR-0021`。幾頁互相認得，只要有一頁破例，整條線就等於碰了排程。
