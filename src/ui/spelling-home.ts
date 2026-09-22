@@ -86,9 +86,16 @@ export function spellingHome(app: App): HTMLElement {
    *
    * 每一次都重新讀一次本機存的那幾本、重新讀卡，不把上一輪的卡再洗一次——中途去卡片頁
    * 改過的東西，下一輪就吃得到。一題都出不了就給那一頁說明，不停在空的答題頁。
+   *
+   * **過濾不借 `cardsInBooks()`。** 它住在 `storage.ts`，而拼字整條線一行都不 import 那支
+   * （`ADR-0021`，底下測試檔的守門顧著）。這個過濾只有一行，抄比破例划算。
    */
   function roundPage(): HTMLElement {
-    const round = openRound(app, app.spellingBooks.read(app.data.books));
+    const wanted = new Set(app.spellingBooks.read(app.data.books));
+    const round = startRound(
+      app.data.cards.filter((card) => wanted.has(card.bookId)),
+      app.random,
+    );
     return isRoundOver(round) ? noCardsPage() : answerPage(round);
   }
 
@@ -131,22 +138,4 @@ export function spellingHome(app: App): HTMLElement {
   }
 
   return current;
-}
-
-/**
- * 用挑到的那幾本開一輪。挑到的本一張卡都拿不出來時，回傳的一輪一開始就是結束的
- * （`isRoundOver()` 為真），由呼叫端決定要怎麼講那句話。
- *
- * 只有 `roundPage()` 叫它。原本放在挑書頁那支，挑書頁拿掉之後搬來這裡：
- * 開一輪歸入口這支管，問答那邊也是住在 `quiz-home.ts`（`web-tab-bar/03`）。
- *
- * **不借 `cardsInBooks()`。** 它住在 `storage.ts`，而拼字整條線一行都不 import 那支
- * （`ADR-0021`，票 03 的測試有守門）。這個過濾只有一行，抄比破例划算。
- */
-function openRound(app: App, bookIds: readonly string[]): Round {
-  const wanted = new Set(bookIds);
-  return startRound(
-    app.data.cards.filter((card) => wanted.has(card.bookId)),
-    app.random,
-  );
 }

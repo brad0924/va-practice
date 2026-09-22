@@ -97,7 +97,7 @@ export function quizHome(app: App): HTMLElement {
    *
    * 每一次都重新讀本機存的那幾本與 `app.data.cards`，不把上一輪的卡再洗一次——中途去卡片頁改過的東西，
    * 下一輪就吃得到。**只有出題的卡限挑到的那幾本**，干擾照樣從整個 app 抽（spec 實作決定三）。
-   * 過濾只有一行，不借 `storage.ts` 的 `cardsInBooks()`，理由同 `spelling-home.ts` 的 `openRound()`。
+   * 過濾只有一行，不借 `storage.ts` 的 `cardsInBooks()`，理由同 `spelling-home.ts` 的 `roundPage()`。
    *
    * 整個 app 湊不到四個不同的釋義時，先請 Gemini 補假釋義（票 06）。夠四個的時候
    * 走的仍是原本那一行，一個請求都不發。沒設金鑰就直接給說明頁。

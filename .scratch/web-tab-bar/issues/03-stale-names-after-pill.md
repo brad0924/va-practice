@@ -42,7 +42,7 @@ Type: enhancement
 
 **維護者 2026-09-22 選定：甲，而且多走一步。** 實作時發現 `openRound()` 不是說明頁，而且只有 `spelling-home.ts` 用它；問答那邊開一輪本來就住在 `quiz-home.ts`。因此：
 
-- `openRound()` 搬進 `spelling-home.ts`，不再 export。兩邊分法一致：`*-home.ts` 管開一輪，另一支只放兩張說明頁。
+- `openRound()` 併進 `spelling-home.ts` 的 `roundPage()`（收尾審查後維護者選定，與問答 `quiz-home.ts` 同一種寫法）。兩邊分法一致：`*-home.ts` 管開一輪，另一支只放兩張說明頁。
 - 兩支改名為 `src/ui/spelling-empty.ts`、`src/ui/quiz-empty.ts`（講「沒東西可練」的那一頁）。
 - `core/lib/spelling-books.ts`（存挑了哪幾本）名字沒問題，不動。
 
