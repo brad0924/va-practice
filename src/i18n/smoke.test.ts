@@ -164,12 +164,16 @@ describe.each(LANGUAGES)('%s', (lang, table) => {
     click(root, table['review.showAnswer']);
     expect(leakedKeys(root)).toEqual([]); // 複習：已掀答案
 
+    // 進拼字直接開始答題，挑書頁已經拿掉（`web-tab-bar/02`）。
     click(practiceSwitch(root), table['nav.spelling']);
-    expect(leakedKeys(root)).toEqual([]); // 拼字：挑單字本
-
-    click(root, table['spelling.start']);
     expect(buttonLabels(root)).toContain(table['spelling.quit']);
     expect(leakedKeys(root)).toEqual([]); // 拼字：答題
+
+    // 標題列那顆單字本膠囊打開來，選單裡的字也是這個語言的。沒改勾選就收起來，什麼都不動。
+    const pill = root.querySelector<HTMLButtonElement>('header .book-filter-toggle')!;
+    pill.click();
+    expect(leakedKeys(root)).toEqual([]); // 拼字：膠囊選單
+    pill.click();
 
     // 每一張卡都出得了題，因此題數就是卡數；最後一題收完自動跳成績。
     for (let asked = 0; asked < SEED.cards.length; asked += 1) {
@@ -182,13 +186,8 @@ describe.each(LANGUAGES)('%s', (lang, table) => {
     expect(buttonLabels(root)).toContain(table['spelling.again']);
     expect(leakedKeys(root)).toEqual([]); // 拼字：成績
 
-    // 從拼字成績頁點分段切換的「問答」。進來沒有上一輪，先落在挑書頁（票 `quiz/04`）。
+    // 從拼字成績頁點分段切換的「問答」。進來沒有上一輪，直接開始答題（`web-tab-bar/02`）。
     click(practiceSwitch(root), table['nav.quiz']);
-    expect(buttonLabels(root)).toContain(table['quiz.start']);
-    expect(root.textContent).toContain(table['quiz.pickHint']);
-    expect(leakedKeys(root)).toEqual([]); // 問答：挑單字本
-
-    click(root, table['quiz.start']);
     expect(buttonLabels(root)).toContain(table['quiz.quit']);
     expect(leakedKeys(root)).toEqual([]); // 問答：答題
 
@@ -223,13 +222,16 @@ describe.each(LANGUAGES)('%s', (lang, table) => {
     expect(leakedKeys(root)).toEqual([]); // 統計
   });
 
-  it('問答出不了題時挑書頁上那一句也畫得出來，沒有原始 key', () => {
-    // 這一句票 `quiz/04` 起印在挑書頁上（票 `quiz/02` 時是整頁），其餘測試只用繁體中文走過它。
+  it('拼字與問答出不了題時那一頁的說明也畫得出來，沒有原始 key', () => {
+    // 票 `quiz/04` 起這一句印在挑書頁上，挑書頁拿掉之後（`web-tab-bar/02`）又回到整頁。
+    // 其餘測試只用繁體中文走過它。
     const root = boot(lang, { ...SEED, cards: [] });
 
-    click(practiceSwitch(root), table['nav.quiz']);
-    click(root, table['quiz.start']);
+    click(practiceSwitch(root), table['nav.spelling']);
+    expect(root.textContent).toContain(table['spelling.noCards']);
+    expect(leakedKeys(root)).toEqual([]); // 拼字：出不了題
 
+    click(practiceSwitch(root), table['nav.quiz']);
     expect(root.textContent).toContain(table['quiz.noCardsNote']);
     expect(leakedKeys(root)).toEqual([]); // 問答：出不了題
   });

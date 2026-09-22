@@ -1,75 +1,36 @@
 import type { App } from '../app';
 import { t, type Key } from '@core/i18n';
-import { bookFilter } from './book-filter';
 import { el, button } from './dom';
+import type { BooksChange } from './practice-books';
 import { quizBar } from './quiz-bar';
 
 /**
- * 問答的挑書頁：挑要練哪幾本單字本（票 04）。樣子照抄 `spelling-books.ts`。
+ * 開不出一輪時整頁換成的說明，`reason` 是哪一種原因（`web-tab-bar/02`）。樣子比照拼字那一頁
+ * （`spelling-books.ts` 的 `noCardsView()`）。
  *
- * **與拼字那一頁差在一件事：這一頁不開一輪。** 問答開一輪時可能要先等 Gemini 補選項
- * （票 06），等的那一頁、開不成時退回來印哪一句，全都在 `quiz-home.ts`。這一頁只把挑到的
- * 那幾本交給 `onStart`；開不成時呼叫端把這一頁重建一次，把原因從 `reason` 遞進來。
+ * 原因有三種，都在 `quiz-home.ts` 判：挑到的本裡沒有寫了釋義的卡、整個 app 湊不出四個釋義
+ * 又沒設金鑰、請 Gemini 補選項沒補成。原本那一句印在挑書頁上（票 04），挑書頁拿掉之後改成整頁。
  *
- * 挑到的那幾本存在本機自己那一格（`app.quizBooks`），與拼字那一格分開，不進 `AppData`、
- * 不隨備份走、不上雲端（`ADR-0021`、問答 spec 決定六）。
+ * 這一頁沒有一輪可丟，因此膠囊改了不問（`books.ask` 由呼叫端給 false），直接用新的本重試。
  */
-export function quizBooksView(
-  app: App,
-  reason: Key | null,
-  onStart: (bookIds: readonly string[]) => void,
-): HTMLElement {
-  if (app.data.books.length === 0) return noBooksView(app);
-
+export function noCardsView(app: App, reason: Key, books: BooksChange): HTMLElement {
   const screen = el('div', 'screen');
 
-  /** 目前勾了哪幾本。指不到的 id、沒挑過、讀壞了都由 read() 收乾淨，這裡拿到的一定是現存的本。 */
-  let chosen = app.quizBooks.read(app.data.books);
-
-  /** 上一次開不成的原因，印成那一句紅字。改選之後就清掉——它講的是上一次的挑法。 */
-  let shownReason = reason;
-
-  // 只重畫底下那兩樣，不整頁重建：下拉才不會每勾一本就收起來。
-  const filter = bookFilter({
-    books: app.data.books,
-    selected: chosen,
-    variant: 'block',
-    onChange: (ids) => {
-      chosen = ids;
-      app.quizBooks.write(ids);
-      shownReason = null;
-      refresh();
-    },
-  });
-
-  // `.error:empty` 本來就不顯示，清空就等於收起來，與拼字那一頁同一種處理。
-  const notice = el('p', 'error');
-
-  const main = el('main', 'panel');
-  main.append(el('div', 'form', filter, el('p', 'hint', t('quiz.pickHint')), notice));
-
-  const start = button('primary', t('quiz.start'), () => onStart(chosen));
-  const footer = el('footer', 'actions', start);
-
-  function refresh(): void {
-    // 一本都沒挑就開始不了，比照拼字。`bookFilter` 會鎖住最後一本，這是第二層。
-    start.disabled = chosen.length === 0;
-    notice.textContent = shownReason === null ? '' : t(shownReason);
-  }
+  const main = el('main', 'card done');
+  main.append(el('div', 'done-mark', '📭'), el('p', 'done-note', t(reason)));
 
   // 問答整條線都不做鍵盤操作。明寫成 null：留白會讓上一個畫面的處理器活到這一頁來。
   app.keyHandler = null;
 
-  refresh();
-  screen.append(quizBar(app), main, footer);
+  screen.append(quizBar(app, books), main);
   return screen;
 }
 
 /**
  * 一本單字本都沒有：整頁換成指路，比照拼字零本那一頁（`spelling-books.ts` 的 `noBooksView()`）。
- * 標題列與分段切換照樣是同一組，同一個位置的東西才不會忽有忽無。
+ * 標題列與分段切換照樣是同一組，同一個位置的東西才不會忽有忽無；標題列中間留空。
  */
-function noBooksView(app: App): HTMLElement {
+export function noBooksView(app: App): HTMLElement {
   const screen = el('div', 'screen');
 
   const main = el('main', 'card done');
@@ -82,6 +43,6 @@ function noBooksView(app: App): HTMLElement {
   const footer = el('footer', 'actions', button('primary', t('books.goCreate'), () => app.showData()));
 
   app.keyHandler = null;
-  screen.append(quizBar(app), main, footer);
+  screen.append(quizBar(app, null), main, footer);
   return screen;
 }

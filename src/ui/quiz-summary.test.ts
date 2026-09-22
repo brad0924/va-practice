@@ -50,8 +50,10 @@ function mount(round: Round): HTMLElement {
     data: { version: 3, books: [], cards: [], scopes: { review: [], list: [], stats: [] }, updatedAt: 0 },
     now: () => new Date(),
     keyHandler: null,
+    // 標題列膠囊讀得到就好，這一支不測它（由 `quiz-home.test.ts` 顧）。
+    quizBooks: { read: () => [], write: () => {} },
   } as unknown as App;
-  const screen = quizSummaryView(app, round, () => {}, () => {});
+  const screen = quizSummaryView(app, round, () => {}, { ask: true, restart: () => {} });
   document.body.replaceChildren(screen);
   return screen;
 }

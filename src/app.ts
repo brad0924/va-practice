@@ -56,7 +56,7 @@ export interface App {
   now(): Date;
   /**
    * 亂數。與 `now()` 同一個立場：真實世界在這一層才第一次被碰到，
-   * 三個核心模組仍然是純的。拼字挑書那一頁要它來洗一輪（`startRound()`）。
+   * 三個核心模組仍然是純的。拼字與問答開一輪時要它來洗牌（`startRound()`）。
    */
   random(): number;
   reveal(): void;
@@ -82,7 +82,7 @@ export interface App {
   showReview(): void;
   /**
    * 拼字。落在哪一頁不由這裡決定——`ui/spelling-home.ts` 自己判斷「有上一輪就給成績頁、
-   * 沒有就給挑書頁」，拼字三頁之間換頁也不經過這一層。這裡只是那座島的唯一一道門。
+   * 沒有就直接開一輪」，拼字幾頁之間換頁也不經過這一層。這裡只是那座島的唯一一道門。
    */
   showSpelling(): void;
   /** 問答。與 `showSpelling()` 同一種門：落在哪一頁由 `ui/quiz-home.ts` 自己判斷。 */

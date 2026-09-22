@@ -2,6 +2,7 @@ import type { App } from '../app';
 import { t } from '@core/i18n';
 import { summary, type Result, type Round } from '@core/lib/quiz';
 import { el, button } from './dom';
+import type { BooksChange } from './practice-books';
 import { quizBar } from './quiz-bar';
 import { renderTerm } from './reading-html';
 
@@ -62,7 +63,7 @@ function tile(num: string, label: string): HTMLElement {
 /**
  * 一輪問答的成績（spec 實作決定八）。
  *
- * 頂上三格，底下只列沒答對的卡（票 03），最後是「再一輪」與「換單字本」（票 04）。
+ * 頂上三格，底下只列沒答對的卡（票 03），最後是「再一輪」。
  *
  * 數字一律問 `summary()`，這一頁自己不算——平均除的是已經結算過的題數，那條規則住在
  * `quiz.ts`，抄過來就會有兩份。這一頁不落地：不寫 `AppData`、不進備份，重整頁面就沒了。
@@ -71,11 +72,12 @@ export function quizSummaryView(
   app: App,
   round: Round,
   onAgain: () => void,
-  onPickBooks: () => void,
+  books: BooksChange,
 ): HTMLElement {
   const screen = el('div', 'screen');
 
-  const header = quizBar(app);
+  // 成績頁上改了標題列的單字本：先問一句，確定就用新的本重開，這一份成績就不見了（`web-tab-bar/02` 決定 4）。
+  const header = quizBar(app, books);
 
   const totals = summary(round);
 
@@ -105,13 +107,8 @@ export function quizSummaryView(
         : el('div', 'missed-list', ...totals.missed.map(missedRow)),
   );
 
-  // 兩顆的排法照抄拼字成績頁：「再一輪」在前、是主要那顆。
-  const footer = el(
-    'footer',
-    'actions',
-    button('primary', t('quiz.again'), onAgain),
-    button('secondary', t('quiz.otherBooks'), onPickBooks),
-  );
+  // 「換單字本」那一顆拿掉了，理由同拼字成績頁（`web-tab-bar/02` 決定 7）。
+  const footer = el('footer', 'actions', button('primary', t('quiz.again'), onAgain));
 
   // 問答整條線都不做鍵盤操作。明寫成 null 而不是留白：留白會讓上一個畫面的處理器活到這一頁來。
   app.keyHandler = null;

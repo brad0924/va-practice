@@ -200,6 +200,13 @@ button,
   justify-self: end;
 }
 
+/* 拼字與問答的標題列中間只有一顆單字本膠囊，左右都空著（web-tab-bar/02）。
+   它同時是第一個也是最後一個子節點，不釘的話會排進最左那一欄、再被上一條推到右邊。 */
+.bar.bar-centered > :only-child {
+  grid-column: 2;
+  justify-self: center;
+}
+
 /* 標題釘在中欄。導覽鈕拿掉之後（web-tab-bar/01）資料、統計、拼字、問答的標題列左邊空著，
    不釘的話標題會自動排進最左那一欄。 */
 .bar-title {
@@ -937,13 +944,6 @@ button,
 
 .secondary {
   background: var(--surface-2);
-}
-
-/* 目前只有拼字挑書那頁的「開始」按得到這一條：一本都沒挑時開始不了（票 04 決定 5）。
-   與 .kana-tile:disabled 同一種處理，只靠 disabled，不另掛一個 class。 */
-.actions > button:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 
 .actions > button:active {

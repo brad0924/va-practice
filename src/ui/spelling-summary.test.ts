@@ -71,15 +71,17 @@ function twelveQuestions(): Round {
 }
 
 let again = 0;
-let pickBooks = 0;
+let booksChanged = 0;
 
 function mount(round: Round): HTMLElement {
   again = 0;
-  pickBooks = 0;
+  booksChanged = 0;
   const app = {
     data: { version: 3, books: [], cards: [], scopes: { review: [], list: [], stats: [] }, updatedAt: 0 },
     now: () => new Date(),
     keyHandler: (() => {}) as App['keyHandler'],
+    // 標題列膠囊讀得到就好，這一支不測它（由 `spelling-home.test.ts` 顧）。
+    spellingBooks: { read: () => [], write: () => {} },
   } as unknown as App;
 
   const screen = spellingSummaryView(
@@ -88,8 +90,11 @@ function mount(round: Round): HTMLElement {
     () => {
       again += 1;
     },
-    () => {
-      pickBooks += 1;
+    {
+      ask: true,
+      restart: () => {
+        booksChanged += 1;
+      },
     },
   );
   document.body.replaceChildren(screen);
@@ -217,15 +222,14 @@ describe('哪一格該標起來', () => {
   });
 });
 
-describe('底下兩顆鈕', () => {
-  it('「再一輪」與「換單字本」各自呼叫自己那一支，不互相串線', () => {
+describe('底下那一顆', () => {
+  it('只有「再一輪」，按了呼叫自己那一支，不串到換單字本那一支', () => {
     const screen = mount(twelveQuestions());
 
+    // 原本旁邊還有一顆「換單字本」，換成標題列膠囊之後拿掉了（`web-tab-bar/02` 決定 7）。
+    expect([...screen.querySelectorAll('footer button')].map((node) => node.textContent)).toEqual(['再一輪']);
     press(screen, '再一輪');
-    expect([again, pickBooks]).toEqual([1, 0]);
-
-    press(screen, '換單字本');
-    expect([again, pickBooks]).toEqual([1, 1]);
+    expect([again, booksChanged]).toEqual([1, 0]);
   });
 });
 
@@ -237,8 +241,9 @@ describe('這一頁碰不到的東西', () => {
     const app = {
       data: { version: 3, books: [], cards: [], scopes: { review: [], list: [], stats: [] }, updatedAt: 0 },
       keyHandler: (() => {}) as App['keyHandler'],
+      spellingBooks: { read: () => [], write: () => {} },
     } as unknown as App;
-    spellingSummaryView(app, roundOf(), () => {}, () => {});
+    spellingSummaryView(app, roundOf(), () => {}, { ask: true, restart: () => {} });
 
     // 拼字整條線都不做鍵盤操作（spec 決定 25）。明寫成 null 而不是留白——
     // 留白會讓上一個畫面的處理器活到這一頁來。

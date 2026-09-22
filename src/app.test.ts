@@ -356,7 +356,7 @@ describe('跨過午夜', () => {
 
 /**
  * 四張純假名的卡。拼字只出得了「讀音拼得出來」的卡，而 `seed()` 那批詞條是
- * `語1` 這種有漢字卻沒標讀音的，一題都出不了，按「開始」會留在挑書頁。
+ * `語1` 這種有漢字卻沒標讀音的，一題都出不了，進拼字只會看到出不了題那一頁。
  * 四張而不是兩張：問答要整個 app 湊得出四個不同的釋義才出得了題。
  */
 function seedKana(): void {
@@ -386,37 +386,43 @@ function seedKana(): void {
   );
 }
 
-/** 標題列中央那個字。複習畫面中央放的是單字本開關而不是標題，因此是 null。 */
+/** 標題列中央那個字。複習、拼字、問答中央放的是單字本膠囊而不是標題，因此是 null。 */
 function barTitle(root: HTMLElement): string | null {
   return root.querySelector('.bar-title')?.textContent ?? null;
 }
 
 type Where =
   | 'review'
-  | 'spelling-books'
   | 'spelling-answer'
   | 'spelling-summary'
-  | 'quiz-books'
+  | 'spelling-empty'
   | 'quiz-answer'
   | 'quiz-summary'
+  | 'quiz-empty'
   | 'cards'
   | 'data'
   | 'stats';
 
 /**
- * 現在停在哪一頁。拼字三頁的標題都是「拼字」，靠各自獨有的那樣東西再分一次；
- * 問答那幾頁的標題都是「問答」，靠畫面上的鈕分。
+ * 現在停在哪一頁。複習、拼字、問答三個畫面靠分段切換上亮著的那一段分，拼字與問答再靠
+ * 各頁獨有的那樣東西分一次；零本與出不了題那兩頁都算 `-empty`。其餘畫面靠標題列中央的字。
  */
 function where(root: HTMLElement): Where {
-  switch (barTitle(root)) {
-    case null:
+  const practice = root.querySelector('[role="group"] [aria-current]')?.textContent ?? null;
+  const labels = [...root.querySelectorAll('button')].map((node) => node.textContent);
+  switch (practice) {
+    case zhHant['nav.review']:
       return 'review';
-    case zhHant['nav.quiz']: {
-      const labels = [...root.querySelectorAll('button')].map((node) => node.textContent);
+    case zhHant['nav.spelling']:
+      if (root.querySelector('.kana-field')) return 'spelling-answer';
+      if (labels.includes(zhHant['spelling.again'])) return 'spelling-summary';
+      return 'spelling-empty';
+    case zhHant['nav.quiz']:
       if (labels.includes(zhHant['quiz.quit'])) return 'quiz-answer';
       if (labels.includes(zhHant['quiz.again'])) return 'quiz-summary';
-      return 'quiz-books';
-    }
+      return 'quiz-empty';
+  }
+  switch (barTitle(root)) {
     case zhHant['nav.cards']:
       return 'cards';
     case zhHant['nav.data']:
@@ -424,10 +430,7 @@ function where(root: HTMLElement): Where {
     case zhHant['nav.stats']:
       return 'stats';
   }
-  if (root.querySelector('.kana-field')) return 'spelling-answer';
-  // 成績頁借的是統計畫面那三格（`.tiles`），但統計畫面的標題不是「拼字」，上面已經分掉了。
-  if (root.querySelector('.tiles')) return 'spelling-summary';
-  return 'spelling-books';
+  throw new Error('認不出這一頁');
 }
 
 /**
@@ -507,16 +510,16 @@ describe('導覽列', () => {
     const root = boot();
 
     click(practiceSwitch(root), zhHant['nav.spelling']);
-    expect(where(root)).toBe('spelling-books');
-    expect(currentIn(tabBar(root))).toBe(zhHant['nav.review']);
-
-    // 島內換頁（挑書 → 答題）是原地換掉 `.screen`，導覽列不能跟著不見。
-    click(root, zhHant['spelling.start']);
     expect(where(root)).toBe('spelling-answer');
     expect(currentIn(tabBar(root))).toBe(zhHant['nav.review']);
 
+    // 島內換頁（答題 → 成績）是原地換掉 `.screen`，導覽列不能跟著不見。
+    click(root, zhHant['spelling.quit']);
+    expect(where(root)).toBe('spelling-summary');
+    expect(currentIn(tabBar(root))).toBe(zhHant['nav.review']);
+
     click(practiceSwitch(root), zhHant['nav.quiz']);
-    expect(where(root)).toBe('quiz-books');
+    expect(where(root)).toBe('quiz-answer');
     expect(currentIn(tabBar(root))).toBe(zhHant['nav.review']);
   });
 
@@ -555,10 +558,6 @@ describe('導覽', () => {
     expect(currentIn(practiceSwitch(root))).toBe(zhHant['nav.review']);
 
     click(practiceSwitch(root), zhHant['nav.spelling']);
-    expect(where(root)).toBe('spelling-books');
-    expect(currentIn(practiceSwitch(root))).toBe(zhHant['nav.spelling']);
-
-    click(root, zhHant['spelling.start']);
     expect(where(root)).toBe('spelling-answer');
     expect(currentIn(practiceSwitch(root))).toBe(zhHant['nav.spelling']);
 
@@ -567,10 +566,6 @@ describe('導覽', () => {
     expect(currentIn(practiceSwitch(root))).toBe(zhHant['nav.spelling']);
 
     click(practiceSwitch(root), zhHant['nav.quiz']);
-    expect(where(root)).toBe('quiz-books');
-    expect(currentIn(practiceSwitch(root))).toBe(zhHant['nav.quiz']);
-
-    click(root, zhHant['quiz.start']);
     expect(where(root)).toBe('quiz-answer');
     expect(currentIn(practiceSwitch(root))).toBe(zhHant['nav.quiz']);
 
@@ -606,11 +601,11 @@ describe('導覽', () => {
     look();
     click(practiceSwitch(root), zhHant['nav.spelling']);
     look();
-    click(root, zhHant['spelling.start']);
+    click(root, zhHant['spelling.quit']);
     look();
     click(practiceSwitch(root), zhHant['nav.quiz']);
     look();
-    click(root, zhHant['quiz.start']);
+    click(root, zhHant['quiz.quit']);
     look();
     click(tabBar(root), zhHant['nav.cards']);
     expect(headerLabels(root)).toEqual([zhHant['nav.add']]);
@@ -624,33 +619,25 @@ describe('導覽', () => {
     expect(seen.filter((label) => neighbours.includes(label ?? ''))).toEqual([]);
   });
 
-  it('問答三頁的標題列中央都印著「問答」', () => {
+  it('拼字與問答的答題頁、成績頁，標題列上只有那一顆單字本膠囊，不再印「拼字」「問答」', () => {
+    // 分段切換上已經寫著「拼字」「問答」，標題列再印一次就重複了（`web-tab-bar/02` 決定 1）。
+    // 只有一本單字本、沒挑過，膠囊上印的就是「全部」加上收合時那個箭頭。
+    const pillOnly = [`${zhHant['filter.all']}▾`];
     const root = boot();
-    click(practiceSwitch(root), zhHant['nav.quiz']);
-    expect(where(root)).toBe('quiz-books');
-    expect(barTitle(root)).toBe(zhHant['nav.quiz']);
 
-    click(root, zhHant['quiz.start']);
-    expect(where(root)).toBe('quiz-answer');
-    expect(barTitle(root)).toBe(zhHant['nav.quiz']);
-
-    click(root, zhHant['quiz.quit']);
-    expect(where(root)).toBe('quiz-summary');
-    expect(barTitle(root)).toBe(zhHant['nav.quiz']);
-  });
-
-  it('拼字三頁的標題列中央都印著「拼字」', () => {
-    const root = boot();
     click(practiceSwitch(root), zhHant['nav.spelling']);
-    expect(barTitle(root)).toBe(zhHant['nav.spelling']);
-
-    click(root, zhHant['spelling.start']);
     expect(where(root)).toBe('spelling-answer');
-    expect(barTitle(root)).toBe(zhHant['nav.spelling']);
-
+    expect([barTitle(root), headerLabels(root)]).toEqual([null, pillOnly]);
     click(root, zhHant['spelling.quit']);
     expect(where(root)).toBe('spelling-summary');
-    expect(barTitle(root)).toBe(zhHant['nav.spelling']);
+    expect([barTitle(root), headerLabels(root)]).toEqual([null, pillOnly]);
+
+    click(practiceSwitch(root), zhHant['nav.quiz']);
+    expect(where(root)).toBe('quiz-answer');
+    expect([barTitle(root), headerLabels(root)]).toEqual([null, pillOnly]);
+    click(root, zhHant['quiz.quit']);
+    expect(where(root)).toBe('quiz-summary');
+    expect([barTitle(root), headerLabels(root)]).toEqual([null, pillOnly]);
   });
 
   it('一本單字本都沒有時，複習畫面仍然有分段切換，按「拼字」看到零本那一頁', () => {
@@ -668,16 +655,16 @@ describe('導覽', () => {
 
     click(practiceSwitch(root), zhHant['nav.spelling']);
 
-    // 拼字自己的零本畫面：標題與分段切換仍然在，主體換成那一句指路。
-    expect(barTitle(root)).toBe(zhHant['nav.spelling']);
+    // 拼字自己的零本畫面：標題列與分段切換仍然在，標題列中間留空，主體換成那一句指路。
+    expect(where(root)).toBe('spelling-empty');
+    expect(headerLabels(root)).toEqual([]);
     expect(currentIn(practiceSwitch(root))).toBe(zhHant['nav.spelling']);
     expect(root.textContent).toContain(zhHant['spelling.noBooksTitle']);
   });
 
-  it('練到一半跳去問答再回拼字，剛才那一輪的成績還在；按「換單字本」才回挑書頁', () => {
+  it('練到一半跳去問答再回拼字，剛才那一輪的成績還在', () => {
     const root = boot();
     click(practiceSwitch(root), zhHant['nav.spelling']);
-    click(root, zhHant['spelling.start']);
 
     // 先把第一題拼完，它才會被結算、被封存。四張卡四題，因此這時還停在答題頁。
     fillSlots(root);
@@ -686,7 +673,7 @@ describe('導覽', () => {
 
     // 從答題頁用分段切換跳走，也是整頁被丟掉再重建。
     click(practiceSwitch(root), zhHant['nav.quiz']);
-    expect(where(root)).toBe('quiz-books');
+    expect(where(root)).toBe('quiz-answer');
 
     click(practiceSwitch(root), zhHant['nav.spelling']);
 
@@ -694,9 +681,6 @@ describe('導覽', () => {
     // 分母的 1 是重點：拼完的那一題在裡面。分子拼對沒有不影響這一條，
     // 洗牌走的是真的亂數，`fillSlots()` 硬填有機會湊巧填對。
     expect(root.querySelector('.tile-num')!.textContent).toMatch(/\/ 1$/);
-
-    click(root, zhHant['spelling.otherBooks']);
-    expect(where(root)).toBe('spelling-books');
   });
 });
 
@@ -716,7 +700,6 @@ describe('導覽：問答', () => {
   it('答題途中按導覽列跳去卡片再回問答，看到的是那一輪的成績頁', () => {
     const root = boot();
     click(practiceSwitch(root), zhHant['nav.quiz']);
-    click(root, zhHant['quiz.start']);
 
     // 先答完第一題，它才會被結算、被封存。四張卡四題，因此這時還停在答題頁。
     root.querySelector<HTMLButtonElement>('footer button')!.click();
@@ -734,12 +717,10 @@ describe('導覽：問答', () => {
   it('在拼字與問答之間來回切換，兩邊的上一輪各自都還在', () => {
     const root = boot();
     click(practiceSwitch(root), zhHant['nav.spelling']);
-    click(root, zhHant['spelling.start']);
     click(root, zhHant['spelling.quit']);
     expect(where(root)).toBe('spelling-summary');
 
     click(practiceSwitch(root), zhHant['nav.quiz']);
-    click(root, zhHant['quiz.start']);
     click(root, zhHant['quiz.quit']);
     expect(where(root)).toBe('quiz-summary');
 
@@ -765,8 +746,9 @@ describe('導覽：問答', () => {
 
     click(practiceSwitch(root), zhHant['nav.quiz']);
 
-    // 比照拼字的零本畫面：標題與分段切換仍然在，主體換成那一句指路。
-    expect(where(root)).toBe('quiz-books');
+    // 比照拼字的零本畫面：標題列與分段切換仍然在，標題列中間留空，主體換成那一句指路。
+    expect(where(root)).toBe('quiz-empty');
+    expect(headerLabels(root)).toEqual([]);
     expect(currentIn(practiceSwitch(root))).toBe(zhHant['nav.quiz']);
     expect(root.textContent).toContain(zhHant['quiz.noBooksTitle']);
   });

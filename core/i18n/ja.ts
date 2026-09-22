@@ -251,9 +251,6 @@ const ja: typeof zhHant = {
   'spelling.settledCorrect': '正解・{points}ポイント',
   'spelling.settledWrong': '不正解・{points}ポイント',
   'spelling.settledTimeout': '時間切れ・{points}ポイント',
-  'spelling.pickHint':
-    '練習する単語帳を選んでから始めてください。この選択はこの端末だけに残るので、スマホとパソコンで違っていてかまいません。',
-  'spelling.start': '始める',
   'spelling.noCards':
     '選んだ単語帳では問題をつくれません。カードが1枚もないか、どのカードも漢字に読みがついていません。別の単語帳を選んでから始めてください。',
   'spelling.noBooksTitle': '単語帳がまだありません',
@@ -269,11 +266,9 @@ const ja: typeof zhHant = {
   'spelling.noMistakes': 'このラウンドは全問正解です。見くらべるものはありません。',
   'spelling.nothingAnswered': 'このラウンドはまだ1問も解いていません。',
   'spelling.again': 'もう1ラウンド',
-  'spelling.otherBooks': '単語帳を変える',
+  'spelling.switchBooksConfirm':
+    '単語帳を変えると、選んだ単語帳で新しいラウンドを始めます。このラウンドの成績は残りません。変えますか？',
   'quiz.roundOver': 'このラウンドは終了しています。集計する問題がありません',
-  'quiz.pickHint':
-    '練習する単語帳を選んでから始めてください。この選択はこの端末だけに残り、スペルで選んだものとも別なので、スマホとパソコンで違っていてもかまいません。',
-  'quiz.start': '始める',
   'quiz.noBooksTitle': '単語帳がまだありません',
   'quiz.noBooksNote': '1冊つくってカードを何枚か追加すれば、クイズを始められます。',
   'quiz.noCardsNote':
@@ -297,7 +292,8 @@ const ja: typeof zhHant = {
   'quiz.noMistakes': 'このラウンドは全問正解です。覚え直すものはありません。',
   'quiz.nothingAnswered': 'このラウンドはまだ1問も答えていません。',
   'quiz.again': 'もう1ラウンド',
-  'quiz.otherBooks': '単語帳を変える',
+  'quiz.switchBooksConfirm':
+    '単語帳を変えると、選んだ単語帳で新しいラウンドを始めます。このラウンドの成績は残りません。変えますか？',
   'reminder.title': '復習の時間です',
   'reminder.body': '今日は{count}枚が期日です',
   'toast.close': '閉じる',

@@ -55,6 +55,8 @@ function mount(round: Round): HTMLElement {
     data: { version: 3, books: [], cards: [], scopes: { review: [], list: [], stats: [] }, updatedAt: 0 },
     now: () => new Date(),
     keyHandler: (() => {}) as App['keyHandler'],
+    // 標題列膠囊讀得到就好，這一支不測它（由 `quiz-home.test.ts` 顧）。
+    quizBooks: { read: () => [], write: () => {} },
   } as unknown as App;
 
   const screen = quizView(
@@ -62,6 +64,7 @@ function mount(round: Round): HTMLElement {
     round,
     (progress) => settledAt.push(progress),
     (done) => finished.push(done),
+    { ask: true, restart: () => {} },
   );
   document.body.replaceChildren(screen);
   return screen;
@@ -244,7 +247,8 @@ describe('答完那一行（票 07）', () => {
     // 每讀一次時鐘就往前走 1 毫秒：判斷算不算逾時與計分若各讀一次，兩次會落在時限兩邊，
     // 前者說沒逾時、後者給 0 分，畫面就印出「答錯了」。只讀一次的話兩邊看的是同一個 10.000。
     const app = {
-      data: {},
+      data: { books: [] },
+      quizBooks: { read: () => [], write: () => {} },
       now: () => {
         const at = new Date();
         vi.setSystemTime(at.getTime() + 1);
@@ -253,7 +257,7 @@ describe('答完那一行（票 07）', () => {
       keyHandler: null,
     } as unknown as App;
     const start = Date.now();
-    const screen = quizView(app, roundOf(KOGASU, TOUGE), () => {}, () => {});
+    const screen = quizView(app, roundOf(KOGASU, TOUGE), () => {}, () => {}, { ask: true, restart: () => {} });
     document.body.replaceChildren(screen);
     vi.setSystemTime(start + 10_000);
 
@@ -308,9 +312,14 @@ describe('一輪收工', () => {
 
 describe('這一頁不做的事', () => {
   it('沒有鍵盤操作：清掉上一個畫面的處理器，自己也不掛', () => {
-    const app = { data: {}, now: () => new Date(), keyHandler: () => {} } as unknown as App;
+    const app = {
+      data: { books: [] },
+      quizBooks: { read: () => [], write: () => {} },
+      now: () => new Date(),
+      keyHandler: () => {},
+    } as unknown as App;
 
-    quizView(app, roundOf(KOGASU), () => {}, () => {});
+    quizView(app, roundOf(KOGASU), () => {}, () => {}, { ask: true, restart: () => {} });
 
     expect(app.keyHandler).toBeNull();
   });

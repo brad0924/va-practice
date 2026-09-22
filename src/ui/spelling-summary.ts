@@ -2,6 +2,7 @@ import type { App } from '../app';
 import { t } from '@core/i18n';
 import { summary, type Result, type Round } from '@core/lib/spelling';
 import { el, button } from './dom';
+import type { BooksChange } from './practice-books';
 import { spellingBar } from './spelling-bar';
 
 /**
@@ -101,11 +102,12 @@ export function spellingSummaryView(
   app: App,
   round: Round,
   onAgain: () => void,
-  onPickBooks: () => void,
+  books: BooksChange,
 ): HTMLElement {
   const screen = el('div', 'screen');
 
-  const header = spellingBar(app);
+  // 成績頁上改了標題列的單字本：先問一句，確定就用新的本重開，這一份成績就不見了（`web-tab-bar/02` 決定 4）。
+  const header = spellingBar(app, books);
 
   const scored = summary(round);
 
@@ -136,14 +138,9 @@ export function spellingSummaryView(
         : el('div', 'missed-list', ...scored.missed.map(missedBlock)),
   );
 
-  const footer = el(
-    'footer',
-    'actions',
-    button('primary', t('spelling.again'), onAgain),
-    // 票 05 決定 8 留下這一顆。維護者後來決定拿掉，換成標題列上的單字本膠囊，
-    // 那一步在 `web-tab-bar/02`，還沒做。
-    button('secondary', t('spelling.otherBooks'), onPickBooks),
-  );
+  // 原本旁邊還有一顆「換單字本」（票 05 決定 8），標題列換成單字本膠囊之後拿掉了
+  // （`web-tab-bar/02` 決定 7）。「再一輪」留著，給想用同一批重來的人。
+  const footer = el('footer', 'actions', button('primary', t('spelling.again'), onAgain));
 
   // 拼字整條線都不做鍵盤操作（spec 決定 25）。明寫成 null 而不是留白：
   // 留白會讓上一個畫面的處理器活到這一頁來。

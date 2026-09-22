@@ -10,6 +10,7 @@ import {
 } from '@core/lib/quiz';
 import { el, button } from './dom';
 import { countdownClock } from './countdown-clock';
+import type { BooksChange } from './practice-books';
 import { quizBar } from './quiz-bar';
 import { renderTerm } from './reading-html';
 
@@ -53,6 +54,7 @@ function outcomeOf(result: Result): keyof typeof OUTCOMES {
  *   （`root.replaceChildren()` 不出聲），練到一半跳去別的畫面時那一輪要照樣封存，
  *   因此進度得一路往外遞，不能只在最後交一次。
  * - `onDone` 在這一輪收工時報一次：每一題都出過了，或使用者按了「結束」。
+ * - `books` 原樣交給標題列的單字本膠囊：換了本、使用者也確定了之後由呼叫端重開一輪。
  *
  * 最後一題結算時兩支都會被呼叫，`onSettled` 先。
  *
@@ -64,10 +66,12 @@ export function quizView(
   round: Round,
   onSettled: (round: Round) => void,
   onDone: (round: Round) => void,
+  books: BooksChange,
 ): HTMLElement {
   const screen = el('div', 'screen');
 
-  const header = quizBar(app);
+  // 答題途中改了標題列的單字本：先問一句，確定就用新的本重開，已經答的題不計（`web-tab-bar/02` 決定 4）。
+  const header = quizBar(app, books);
   const main = el('main', 'prompt');
   // 選項排在 footer：複習畫面的 footer 放的是「你要按的那幾顆」，這一頁要按的就是選項。
   const footer = el('footer', 'quiz-options');

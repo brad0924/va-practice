@@ -79,6 +79,8 @@ function mount(round: Round, books: Book[] = BOOKS): { screen: HTMLElement; app:
     data: { version: 3, books, cards: [], scopes: { review: [], list: [], stats: [] }, updatedAt: 0 },
     now: () => new Date(),
     keyHandler: (() => {}) as App['keyHandler'],
+    // 標題列膠囊讀得到就好，這一支不測它（由 `spelling-home.test.ts` 顧）。
+    spellingBooks: { read: () => [], write: () => {} },
   } as unknown as App;
 
   const screen = spellingView(
@@ -86,6 +88,7 @@ function mount(round: Round, books: Book[] = BOOKS): { screen: HTMLElement; app:
     round,
     (progress) => settledAt.push(progress),
     (done) => finished.push(done),
+    { ask: true, restart: () => {} },
   );
   document.body.replaceChildren(screen);
   return { screen, app };

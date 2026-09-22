@@ -269,9 +269,6 @@ const en: typeof zhHant = {
   'spelling.settledCorrect': 'Correct · Points: {points}',
   'spelling.settledWrong': 'Wrong · Points: {points}',
   'spelling.settledTimeout': "Time's up · Points: {points}",
-  'spelling.pickHint':
-    'Pick the vocabulary books to practise, then start. This choice stays on this device only, so your phone and your computer can differ.',
-  'spelling.start': 'Start',
   'spelling.noCards':
     'The books you picked cannot make any questions: they hold no cards, or every card has kanji with no reading. Pick different ones and start again.',
   'spelling.noBooksTitle': 'No vocabulary books yet',
@@ -290,11 +287,9 @@ const en: typeof zhHant = {
   'spelling.noMistakes': 'Every word in this round was correct; there is nothing to compare.',
   'spelling.nothingAnswered': 'You ended this round before spelling any cards.',
   'spelling.again': 'Another round',
-  'spelling.otherBooks': 'Change books',
+  'spelling.switchBooksConfirm':
+    'Changing vocabulary books starts a new round with the ones you picked, and the results of this round are not kept. Change them?',
   'quiz.roundOver': 'This round is over; there is nothing left to settle',
-  'quiz.pickHint':
-    'Pick the vocabulary books to practise, then start. This choice stays on this device only and is kept apart from the one for Spelling, so your phone and your computer can differ too.',
-  'quiz.start': 'Start',
   'quiz.noBooksTitle': 'No vocabulary books yet',
   'quiz.noBooksNote': 'Create one, add a few cards, and you can start a quiz.',
   // 不寫 `cannot make any questions`：`Question` 是卡片的避用詞（glossary）。
@@ -321,7 +316,8 @@ const en: typeof zhHant = {
   'quiz.noMistakes': 'You answered every card in this round correctly; there is nothing to go back over.',
   'quiz.nothingAnswered': 'You ended this round before answering any cards.',
   'quiz.again': 'Another round',
-  'quiz.otherBooks': 'Change books',
+  'quiz.switchBooksConfirm':
+    'Changing vocabulary books starts a new round with the ones you picked, and the results of this round are not kept. Change them?',
   'reminder.title': 'Time to review',
   'reminder.body': 'Due today: {count}',
   'toast.close': 'Close',
