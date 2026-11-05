@@ -6,6 +6,7 @@ import {
   type ReminderPermission,
   type ScheduledReminder,
 } from './daily-reminder';
+import { setLang } from '../i18n';
 import { DEFAULT_EASE, toDateKey } from './review';
 import type { StorageLike } from './storage';
 import type { Card } from './types';
@@ -165,6 +166,22 @@ describe('planReminders', () => {
       '今天有 3 張到期',
       '今天有 3 張到期',
       '今天有 3 張到期',
+    ]);
+  });
+
+  it('英文內文跟著張數分單複數', () => {
+    setLang('en');
+
+    const plan = planReminders([card('新卡'), dueIn(3)], NOW, DEFAULT_REMINDER_TIME);
+
+    expect(plan.map((one) => one.body)).toEqual([
+      '1 card due today',
+      '1 card due today',
+      '2 cards due today',
+      '2 cards due today',
+      '2 cards due today',
+      '2 cards due today',
+      '2 cards due today',
     ]);
   });
 

@@ -68,16 +68,24 @@ export function setLang(next: LangChoice): void {
 /**
  * 查一條介面字串。帶變數的走 `params` 代入 `{name}` 那種佔位符，**不要在外面
  * 拼字串**——其他語言的語序不同，拼起來會不通（票 03）。
+ *
+ * 單複數寫成 `{count|card|cards}`：值為 1 取單數，其他值（含 0）取複數（票 13、ADR-0013）。
+ *
+ * 整句只掃一趟，代入的值不會再被當成佔位符或語法——單字本名字是使用者打的，可能長得像語法。
  */
 export function t(key: Key, params?: Record<string, string | number>): string {
   const { systemLanguage } = requireDevice();
   const text = TABLES[choice === 'system' ? fromSystem(systemLanguage) : choice][key];
   if (params === undefined) return text;
-  return Object.entries(params).reduce(
-    (filled, [name, value]) => filled.replaceAll(`{${name}}`, String(value)),
-    text,
-  );
+  return text.replace(PLACEHOLDER, (whole, name: string, one?: string, other?: string) => {
+    if (!Object.hasOwn(params, name)) return whole;
+    if (one === undefined || other === undefined) return String(params[name]);
+    return Number(params[name]) === 1 ? one : other;
+  });
 }
+
+/** `{name}` 或 `{name|單數|複數}`。 */
+const PLACEHOLDER = /\{(\w+)(?:\|([^|{}]*)\|([^|{}]*))?\}/g;
 
 function requireDevice(): Device {
   // 這種錯必然重現（只要那支檔案被載入就一定丟），不會是偶發，因此溜不到使用者手上。

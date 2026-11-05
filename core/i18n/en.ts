@@ -20,8 +20,9 @@
  * `Average interval (days)` 的 `days` 是單位，概念本身照詞彙表叫 `interval`；而 `key`
  * 指的是 Gemini 的 API 金鑰，不是密碼（`data.geminiLabel` 因此寫全 `API key`）。
  *
- * 帶數量的字串一律「名詞在前、數字在後」（`Cards: 12`、`Due today: 3`），不寫
- * `12 cards`：查表沒有單複數機制（票 02），寫成後者時 `1 cards` 會直接漏到畫面上。
+ * 帶數量的字串照自然語序寫，會跟著數量變的字走單複數語法 `{count|card|cards}`：
+ * 值為 1 取單數，其他值（含 0）取複數（票 13、ADR-0013）。分支裡不能放佔位符或大括號。
+ * 中文與日文沒有單複數，那兩份不用這個語法。
  */
 import type zhHant from './zh-Hant';
 
@@ -38,17 +39,17 @@ const en: typeof zhHant = {
   'books.addButton': '+ Add vocabulary book',
   'books.goCreate': 'Create a vocabulary book',
   'books.empty': 'No vocabulary books yet.',
-  'books.cardCount': 'Cards: {count}',
+  'books.cardCount': '{count} {count|card|cards}',
   'books.scopeCheckLabel': 'Review "{name}"',
   'books.listScopeCheckLabel': 'Show "{name}" in the card list',
   'books.rename': 'Rename',
   'books.importWords': 'Import words',
   'books.delete': 'Delete',
   'books.deleteConfirm':
-    'Delete "{name}"? The cards it holds ({count}) and their review progress are deleted as well, and this cannot be undone.',
-  'books.imported': 'Imported: {count}',
+    'Delete "{name}"? {count} {count|card|cards} and {count|its|their} review progress are deleted as well, and this cannot be undone.',
+  'books.imported': 'Imported {count} {count|card|cards}',
   'books.importFailed': 'Importing words failed: {reason}',
-  'books.skippedHeading': 'These entries already exist and were skipped ({count}):',
+  'books.skippedHeading': '{count} {count|entry already exists and was|entries already exist and were} skipped:',
   'books.skippedItem': '· {term} ({book})',
   'books.unknownBook': 'Unknown vocabulary book',
   'books.namePlaceholder': 'e.g. Japanese for work',
@@ -65,7 +66,7 @@ const en: typeof zhHant = {
   'books.homeName': 'My vocabulary',
   'filter.all': 'All',
   // 這一條會被 `filter.blockLabel` 當成 `{scope}` 嵌進去（`book-filter.ts:35`），
-  // 所以不能像其他數量字串那樣寫成 `Books: 3`——嵌起來會變成 `Vocabulary book: Books: 3`。
+  // 所以不帶名詞——寫成 `3 books` 的話，嵌起來會變成 `Vocabulary book: 3 books`。
   'filter.bookCount': '{count} selected',
   'filter.blockLabel': 'Vocabulary book: {scope}',
   'review.remaining': '{count} left',
@@ -88,8 +89,8 @@ const en: typeof zhHant = {
   'list.noBooksTitle': 'No vocabulary books yet',
   'list.noBooks': 'No vocabulary books yet. A card needs a book to go into.',
   'list.searchPlaceholder': 'Search entries, readings, meanings',
-  'list.countMatched': 'Cards: {matched} of {total}',
-  'list.countAll': 'Cards: {total}',
+  'list.countMatched': '{matched} of {total} {total|card|cards}',
+  'list.countAll': '{total} {total|card|cards}',
   'list.sortAsc': 'Due ↑',
   'list.sortDesc': 'Due ↓',
   'list.sortLabelAsc': 'Switch due sort direction, the most urgent are first right now',
@@ -109,7 +110,7 @@ const en: typeof zhHant = {
   'stats.easeDistribution': 'Ease distribution',
   'stats.newCard': 'New card',
   'stats.easeTag': 'Ease {ease}',
-  'stats.modalTitle': '{title} ({count})',
+  'stats.modalTitle': '{title}, {count} {count|card|cards}',
   'stats.easeFloor': 'Floor',
   'stats.easeLow': '1.31–1.7',
   'stats.easeMidLow': '1.7–2.1',
@@ -261,14 +262,11 @@ const en: typeof zhHant = {
   'gemini.emptyReply': 'Gemini replied with no content',
   'gemini.notJson': 'What Gemini replied is not JSON',
   'spelling.roundOver': 'This round is over; there is nothing left to settle',
-  // 照檔頭那條「名詞在前、數字在後」：一題的分數是 0 到 10，**1 分拿得到**
-  // （`points()` 的下限），寫成 `{points} points` 的話畫面上會出現 `1 points`。
-  // 冒號是為了跟 `Cards: 12`、`Imported: 12` 同形。
-  // 中文那份是「{points} 分」、日文是「{points}ポイント」，兩種語言沒有單複數，
-  // 因此各自照自己的習慣把數字擺在前面——決定 4 走參數而不是字串拼接，為的就是這件事。
-  'spelling.settledCorrect': 'Correct · Points: {points}',
-  'spelling.settledWrong': 'Wrong · Points: {points}',
-  'spelling.settledTimeout': "Time's up · Points: {points}",
+  // 一題的分數是 0 到 10，**1 分拿得到**（`points()` 的下限），因此走檔頭那條單複數語法。
+  // 中文那份是「{points} 分」、日文是「{points}ポイント」，兩種語言沒有單複數。
+  'spelling.settledCorrect': 'Correct · {points} {points|point|points}',
+  'spelling.settledWrong': 'Wrong · {points} {points|point|points}',
+  'spelling.settledTimeout': "Time's up · {points} {points|point|points}",
   'spelling.noCards':
     'The books you picked cannot make any questions: they hold no cards, or every card has kanji with no reading. Pick different ones and start again.',
   'spelling.noBooksTitle': 'No vocabulary books yet',
@@ -302,9 +300,9 @@ const en: typeof zhHant = {
   'quiz.preparing': 'Asking Gemini for options…',
   'quiz.quit': 'End round',
   // 與 `spelling.settled*` 同字同形，理由見那三條。
-  'quiz.settledCorrect': 'Correct · Points: {points}',
-  'quiz.settledWrong': 'Wrong · Points: {points}',
-  'quiz.settledTimeout': "Time's up · Points: {points}",
+  'quiz.settledCorrect': 'Correct · {points} {points|point|points}',
+  'quiz.settledWrong': 'Wrong · {points} {points|point|points}',
+  'quiz.settledTimeout': "Time's up · {points} {points|point|points}",
   'quiz.correctRatio': '{correct} / {total}',
   // 與拼字那一格同字。`Score` 同樣不能用，理由見 `spelling.pointsLabel`。
   'quiz.correctLabel': 'Correct',
@@ -319,7 +317,7 @@ const en: typeof zhHant = {
   'quiz.switchBooksConfirm':
     'Changing vocabulary books starts a new round with the ones you picked, and the results of this round are not kept. Change them?',
   'reminder.title': 'Time to review',
-  'reminder.body': 'Due today: {count}',
+  'reminder.body': '{count} {count|card|cards} due today',
   'toast.close': 'Close',
 };
 
