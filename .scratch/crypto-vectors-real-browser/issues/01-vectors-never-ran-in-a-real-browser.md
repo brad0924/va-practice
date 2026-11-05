@@ -1,6 +1,6 @@
 # 01 — 標答表從來沒有在真的瀏覽器裡跑過
 
-Status: needs-triage
+Status: done
 Type: enhancement
 
 決策背景見 `core/lib/cloud-crypto-vectors.ts` 的檔頭那張表、`vite.config.ts` 的
@@ -69,9 +69,9 @@ Node 的 webcrypto 與瀏覽器的 `crypto.subtle` 實作的是同一份 W3C Web
 
 ## 驗收
 
-- [ ] 同一張標答表在真的瀏覽器裡跑過，六列全過
-- [ ] 故意把一列標答改壞，這一趟真的紅燈（不能只驗綠燈那一半）
-- [ ] 現有的兩趟 Node 測試照常，一支都沒被拿掉
+- [x] 同一張標答表在真的瀏覽器裡跑過，六列全過
+- [x] 故意把一列標答改壞，這一趟真的紅燈（不能只驗綠燈那一半）
+- [x] 現有的兩趟 Node 測試照常，一支都沒被拿掉
 
 ## Comments
 
@@ -96,14 +96,25 @@ Node 的 webcrypto 與瀏覽器的 `crypto.subtle` 實作的是同一份 W3C Web
   驗完用 `git checkout` 還原，`git status` 裡沒有標答表。
 - **`npm test`：** 動工前與動工後都是 45 個檔、972 條全過。
 
-**Safari 這一半還沒有證據**，要 push 之後看 CI。
+Safari 這一半的證據見下一段的 CI 結果。
+
+### 2026-11-05 CI 結果（macOS，node 22）
+
+- **綠燈：** run `41947059840`（commit `77c81cb`），`browser` job 裡 Chrome 與 Safari 各 9 條，共 18 條全過，含兩邊各六列標答。
+  整個 job 不到一分鐘。
+- **紅燈：** run `41947274871`，臨時分支把 `emoji` 的 `payloadSha256` 改壞。Chrome 與 Safari 都只有那一列失敗，
+  共 2 條失敗、16 條通過，退出碼 1。兩邊算出的摘要都是原本的 `37cfa216…`，對不上的只有被改壞的標答。
+  驗完刪掉遠端的臨時分支，它順帶觸發的 iOS 流程也取消了。正式分支上標答表與 `cloud-crypto.ts` 相對 main 都沒有改動。
+- **`npm test`：** 收尾時再跑一次，仍是 972 條全過。CI 的網頁版與手機版兩個 job 也都通過。
 
 ### 2026-11-05 與票面不符、以及踩到的事
 
 - 票面的表把網頁版的實作寫成「瀏覽器的 `crypto.subtle`」，但沒有分瀏覽器。實際上這一趟只涵蓋 Chrome 系與 Safari，
   **Firefox 使用者仍然沒有人驗**。這是維護者的決定，不是漏掉。
 - **Safari 沒有無頭模式**，`@vitest/browser` 3.2.7 開無頭會直接丟例外，所以設定寫 `headless: false`。
+- **第一次 push 在 CI 紅燈（run `41946762446`），一條測試都沒跑。** Vitest 3.2.7 開跑前調視窗走 WebDriver BiDi，
+  Safari 沒有那條連線。本機只開 Chrome，所以看不到。設定裡把內部指令 `__vitest_viewport` 換成空動作，升級 Vitest 時要回來確認。
 - **本機第一次跑可能卡 60 秒然後逾時。** `webdriverio` 自動下載 `chromedriver` 後，在 node 26 上解壓那一步沒有做完，
-  留下一個沒有 `chromedriver.exe` 的資料夾，下一趟直接報錯。手動解壓只要 1 秒，所以不是防毒或網路。CI 用 node 22，那邊還沒驗。
+  留下一個沒有 `chromedriver.exe` 的資料夾，下一趟直接報錯。手動解壓只要 1 秒，所以不是防毒或網路。CI 用 node 22，沒有這個問題；這個卡住是否只出現在 node 26，沒有另外驗。
 - **Chrome 更新下載好但還沒重開時，版本會配錯。** 工具抓了 157 版的 `chromedriver`，實際跑的卻是 155 版，報
   `session not created`。本機解法是設環境變數 `CHROMEDRIVER_PATH` 指向配對的版本，不必改設定檔。
