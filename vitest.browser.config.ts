@@ -25,6 +25,12 @@ export default defineConfig({
       provider: 'webdriverio',
       headless: false,
       screenshotFailures: false,
+      commands: {
+        // Vitest 3.2.7 開跑前會調視窗大小，走的是 WebDriver BiDi，而 Safari 沒有那條連線，
+        // 一條測試都跑不到就丟例外。標答表只算加解密，用不到視窗大小，所以換成空動作。
+        // 這是 Vitest 的內部指令名，升級 Vitest 時要回來確認還需不需要。
+        __vitest_viewport: async () => {},
+      },
       instances: [{ browser: 'chrome', headless: true }, { browser: 'safari' }],
     },
   },
