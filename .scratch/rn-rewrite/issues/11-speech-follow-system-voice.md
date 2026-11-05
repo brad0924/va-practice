@@ -6,11 +6,15 @@ Blocked by: 06
 
 決策背景見票 `06` 的〈朗讀與 Capacitor 版有一處對不齊〉與〈朗讀還有第二處落差〉。
 
+> **Capacitor 版已經刪了（2026-11-05 訂正）。** 票 `21` 把 `ios/` 整個移除，`SpeechPlugin.swift`
+> 只剩 git 歷史裡那一份，用 `git show a92bdab^:ios/App/App/SpeechPlugin.swift` 看得到。
+> 這張票要修的落差還在，`mobile/lib/japanese-voice.ts` 仍然問不到系統偏好與 premium。
+
 ## 為什麼有這張票
 
-**這是對已經上架那一版的倒退。**
+**這是對 Capacitor 版的倒退。**
 
-`ios/App/App/SpeechPlugin.swift` 會先問系統「使用者在『設定 → 輔助使用 → 朗讀內容』
+`SpeechPlugin.swift` 會先問系統「使用者在『設定 → 輔助使用 → 朗讀內容』
 選了哪顆日文語音」，再在同名的語音裡挑品質最好的版本。Capacitor 版的票 `ios-app 15`
 修的就是這一條——**它是修過的行為，不是順手加的**。
 
@@ -40,7 +44,7 @@ iOS 16 之後多了一級 **premium**，而它會被回報成 `Default`——
 | 語音的真實品質（含 premium） | `expo-speech` 把 premium 併進 `Default` |
 
 **行為照抄 Capacitor 版，不重新設計。** 挑法、語速、失敗時怎麼辦，
-`SpeechPlugin.swift` 那一份就是規格。
+git 歷史裡的 `SpeechPlugin.swift` 就是規格。
 
 **它是原生模組，動工要重新出包。** 動工前先確認還有沒有別的原生模組要一起加。
 
@@ -57,4 +61,4 @@ iOS 16 之後多了一級 **premium**，而它會被回報成 `Default`——
 - [ ] 系統選的那顆有 premium 版本時，拿到的是 premium 不是 enhanced
 - [ ] 系統沒選過任何日文語音時，退回「挑品質最好的那顆」，行為與現在一樣
 - [ ] 一台完全沒有日文語音的機器上，朗讀按鈕仍然不出現，不當掉
-- [ ] 與 Capacitor 版兩支輪流按，聽不出是不同的語音
+- [ ] 挑語音的順序與語速，逐項對過 git 歷史裡的 `SpeechPlugin.swift`，對照結果寫進本檔 `## Comments`（Capacitor 版已刪，不再兩支輪流按）

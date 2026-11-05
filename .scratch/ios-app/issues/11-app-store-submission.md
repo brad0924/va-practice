@@ -15,6 +15,11 @@ Blocked by: `.scratch/rn-rewrite/issues/20`（TestFlight build）, 20（多語�
 > 因此從 `ready-for-agent` 改成 `needs-triage`，避免有人直接拿去執行。決定與代價見
 > `.scratch/rn-rewrite/spec.md` 的〈上架〉。
 
+> **送審內容換成 React Native 版（2026-11-05 訂正）。** 票 `rn-rewrite 21` 已刪掉 Capacitor 版，
+> 所以「要做什麼」、決定與驗收都改成 React Native 版。讀音預填也改了：票 `fixed-gemini-key 05`
+> 定案 iOS 版預設啟用、用維護者的固定金鑰，舊寫法「自備金鑰、預設關閉」已劃掉。
+> 這只是把內容修正到對得上現況，**凍結的決定沒有變**，上架仍然不設時間點。
+
 決策背景見 `../spec.md`。
 
 > **這一段已經過去了（2026-09-03）**：`21` 與 `22` 都是 `done`，手機上的圖示現在是
@@ -31,7 +36,7 @@ Blocked by: `.scratch/rn-rewrite/issues/20`（TestFlight build）, 20（多語�
 
 ## 要做什麼
 
-把前面十張票的成果送進 App Store，直到任何人都能搜尋到並安裝這支 app。
+把 React Native 版送進 App Store，直到任何人都能搜尋到並安裝這支 app。
 
 這是唯一一張沒有程式碼產出的票，但它是整件事的目的。
 
@@ -49,7 +54,7 @@ Blocked by: `.scratch/rn-rewrite/issues/20`（TestFlight build）, 20（多語�
 
 訂正於票 01。原決定的前提是「有 Mac 可人工 build」，但維護者的開發機是 Windows 且無 Mac，前提不成立。
 
-現況：`.github/workflows/ios-testflight.yml` 在 macOS runner 上 build 並上傳 TestFlight，`workflow_dispatch` 手動觸發。「不綁在 push 上」維持原決定的精神——每跑一次就佔一個 build number，自動化沒有價值。網頁版的部署 workflow 只在 `paths-ignore` 補了 `ios/**`，行為不變。**送審一律人工**，這張票的送審步驟不進 CI。
+現況：`.github/workflows/ios-testflight.yml` 在 macOS runner 上用 `expo prebuild` 編 `mobile/` 並上傳 TestFlight，`workflow_dispatch` 手動觸發。「不綁在 push 上」維持原決定的精神——每跑一次就佔一個 build number，自動化沒有價值。**送審一律人工**，這張票的送審步驟不進 CI。
 
 ### 資料揭露要照實填
 
@@ -57,12 +62,14 @@ App Store Connect 的隱私問卷。實話是最好答的：
 
 - 不收集分析數據、不含第三方追蹤
 - 雲端備份為端對端加密，伺服器端只存得到密文，且無帳號系統、不收電子郵件
-- Gemini 讀音預填由使用者自備金鑰、只存本機，且**預設關閉**
+- ~~Gemini 讀音預填由使用者自備金鑰、只存本機，且**預設關閉**~~
+- Gemini 讀音預填在 iOS 版**預設啟用**：使用者打的日文詞條會經過維護者的 Firebase 專案，再由 Google 處理。問卷至少要重新檢查 User Content，實際勾選以當下表單為準（見 `.scratch/fixed-gemini-key/issues/05`）
 
 ### 審查說明要主動講清楚兩件事
 
 - **這不是網站包殼**：主動列出推播提醒（會依複習排程計算、只在該提醒時提醒）、原生日文語音、Keychain 憑證、觸覺回饋。準則 4.2 是本案最可能的退件理由，先講贏過被問。
-- **讀音預填需自備金鑰**：說明該功能預設關閉、不影響核心功能，審查員不必設定金鑰也能完整測試 app。
+- ~~**讀音預填需自備金鑰**：說明該功能預設關閉、不影響核心功能，審查員不必設定金鑰也能完整測試 app。~~
+- **讀音預填不用設定**：說明該功能預設啟用，由 Firebase AI Logic 提供，審查員不必輸入金鑰就能測試。
 
 ### 退件不是終點
 
@@ -79,8 +86,8 @@ App Store Connect 的隱私問卷。實話是最好答的：
 - [ ] App Store Connect 上建立好 app 記錄，名稱與 Bundle ID 確定
 - [ ] 隱私權政策網址填入，且該網址可正常開啟（來自 04）
 - [ ] 資料揭露問卷照實填寫完成
-- [ ] 上傳的 build 包含 03–09 的全部成果
+- [ ] 上傳的是 React Native 版的 build，且包含四項原生能力（推播提醒、原生日文語音、Keychain 憑證、觸覺回饋）
 - [ ] 送審用的截圖與說明備妥
-- [ ] 審查說明主動涵蓋四項原生能力與「讀音預填預設關閉」
+- [ ] 審查說明主動涵蓋四項原生能力與「讀音預填預設啟用、不用設定」
 - [ ] 送出審查
 - [ ] 通過並上架；若被退件，退件理由與往返記錄寫進本檔 `## Comments`

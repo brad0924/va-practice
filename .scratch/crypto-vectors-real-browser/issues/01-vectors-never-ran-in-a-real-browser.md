@@ -3,8 +3,11 @@
 Status: needs-triage
 Type: enhancement
 
-決策背景見 `core/lib/cloud-crypto-vectors.ts` 的檔頭那張表、`vitest.config.ts` 的
+決策背景見 `core/lib/cloud-crypto-vectors.ts` 的檔頭那張表、`vite.config.ts` 的
 `environment: 'node'`，以及 `.scratch/rn-rewrite/issues/05-crypto-golden-vectors.md`。
+
+> **範圍縮小（2026-11-05）。** 票 `rn-rewrite 21` 已刪掉 Capacitor 版，WKWebView 那一格跟著消失。
+> 維護者決定留下這張票，**只驗網頁版**。
 
 ## 為什麼有這張票
 
@@ -16,10 +19,9 @@ Type: enhancement
 | 使用者實際在用的 | 他手上真正跑的加解密 | 現在誰在驗 | 是同一份嗎 |
 | --- | --- | --- | --- |
 | 電腦上的網頁版 | 瀏覽器的 `crypto.subtle` | `test.yml` 的 vitest | **不是**，跑的是 Node 內建那份 |
-| 上架中的 iOS Capacitor 版 | WKWebView 的 `crypto.subtle` | 同上 | **不是**，同一個問題 |
 | React Native 版 | `react-native-quick-crypto` | `mobile-crypto.yml` 開 iOS 模擬器 | **是** |
 
-`vitest.config.ts` 寫的是 `environment: 'node'`。所以 repo 根與 `mobile/` 這兩趟測試，
+`vite.config.ts` 寫的是 `environment: 'node'`。所以 repo 根與 `mobile/` 這兩趟測試，
 跑的都是 Node 的 webcrypto，不是任何一個使用者身上的實作。
 
 ## 先講它不是什麼
@@ -39,15 +41,9 @@ Node 的 webcrypto 與瀏覽器的 `crypto.subtle` 實作的是同一份 W3C Web
 現在會問，是因為 `.scratch/rn-rewrite/issues/13` triage 時攤開了三個環境的覆蓋率，
 才看到網頁版那一格自己也是空的。
 
-## 真正該擔心的是哪一格
+## 萬一真的對不上
 
-不是 Chrome，是 **WKWebView**。
-
-Capacitor 版是**現在唯一有在上架、真的裝在別人手機上**的那一版（React Native 版
-票 `05` 明寫「不要送到任何人手上」）。它跑的是 iOS 的 WKWebView，那份 `crypto.subtle`
-與桌面 Chrome 不是同一個實作。
-
-而萬一真的對不上，徵狀與票 `05` 防的那件事一模一樣：**存的時候一切正常，
+徵狀與票 `05` 防的那件事一模一樣：**存的時候一切正常，
 某天想還原才發現打不開**，那時資料已經沒了。
 
 ## 要做什麼
@@ -66,8 +62,7 @@ Capacitor 版是**現在唯一有在上架、真的裝在別人手機上**的那
 
 ## 待決
 
-- **在哪個瀏覽器裡跑。** 只跑一顆無頭引擎，還是連 WKWebView 那一格一起補（後者要在
-  iOS 模擬器上跑 Capacitor 版，成本接近 `mobile-crypto.yml`）。
+- **在哪個瀏覽器裡跑。** 只跑一顆無頭引擎，還是多跑幾顆。
 - **用什麼工具。** 這個 repo 現在一支瀏覽器測試工具都沒有，引進哪一套要先拍板。
 - **跑在哪一支流程裡。** 併進 `test.yml`，還是像 `mobile-crypto.yml` 那樣另開一支
   有觸發條件的。
