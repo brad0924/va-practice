@@ -3,11 +3,14 @@ import { CLOUD_PAYLOAD_LIMIT } from './cloud-backup';
 import { CRYPTO_VECTORS, checkVector, expand } from './cloud-crypto-vectors';
 
 /**
- * 標答表的對拷測試。**這一支綠燈不代表 React Native 那一半是對的**——
- * 它跑在 Node 上，用的是 Node 內建的加解密，跟手機上那份 quick-crypto 不是同一個東西。
+ * 標答表的對拷測試。**這一支在 `npm test` 綠燈不代表 React Native 那一半是對的**——
+ * 那一趟跑在 Node 上，用的是 Node 內建的加解密，跟手機上那份 quick-crypto 不是同一個東西。
  *
  * 它守的是另一件事：**標準答案不准漂**。有人動到 `cloud-crypto.ts` 的演算法、參數或格式，
  * 這裡當場紅燈。手機那一半由 `mobile/lib/crypto-self-check.ts` 在真的裝置上驗。
+ *
+ * **同一支也在真的瀏覽器裡跑**（`npm run test:browser`，見 `vitest.browser.config.ts`），
+ * 所以這裡不能用只有 Node 才有的東西。
  *
  * 超時放寬到 60 秒：最後那一筆明文有 4 MB，加密、解密、base64 各跑一趟，
  * 而 PBKDF2 每一列都要跑滿 20 萬次迭代。這個慢是刻意的（慢才擋得住暴力猜密碼）。

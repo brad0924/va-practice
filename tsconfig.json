@@ -30,5 +30,5 @@
       "@core/*": ["./core/*"]
     }
   },
-  "include": ["core", "src", "vite.config.ts"]
+  "include": ["core", "src", "vite.config.ts", "vitest.browser.config.ts"]
 }

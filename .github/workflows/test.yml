@@ -8,6 +8,7 @@ name: Test
 #
 # 加解密的標答比對（票 `05`）就在這裡面跑。**它守的是網頁版那一半**——標準答案不准漂。
 # 手機那一半在 mobile-crypto.yml，那支要開 iOS 模擬器，貴得多。
+# 底下 `browser` 那個 job 再把同一張表放進真的瀏覽器跑一遍，因為另外兩個 job 用的都是 Node 內建的加解密。
 
 on:
   push:
@@ -38,6 +39,23 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  # 雲端備份的標答表，跑在使用者電腦上真正在用的 `crypto.subtle` 上。
+  # 要 macOS 是因為 Safari 只有那裡開得起來；設定與理由見 vitest.browser.config.ts。
+  browser:
+    name: 標答表（Chrome 與 Safari）
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Safari 預設不接受遙控，這一步打開那個開關。
+      - run: sudo safaridriver --enable
+      - run: npm run test:browser
 
   mobile:
     name: 手機版（Node 上跑得動的那部分）

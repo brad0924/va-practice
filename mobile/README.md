@@ -244,15 +244,16 @@ JavaScript 與原生程式碼之間那條直通管道），簡單說就是 JavaS
 長的那一列不把內容存進版控，只存「拿這段重複幾次」與一串 64 字的指紋——明文是跑的當下
 現場產生的。表由 `scripts/generate-crypto-vectors.mjs` 產生，不要手改。
 
-三個地方各跑一次這張表：
+四個地方各跑一次這張表：
 
 | 誰跑 | 用哪一套加解密 | 什麼時候 |
 | --- | --- | --- |
 | `core/lib/cloud-crypto-vectors.test.ts`（vitest） | Node 內建的 | 每次推程式（`test.yml`） |
 | 同一支測試（jest，`mobile/npm test`） | Node 內建的 | 同上 |
 | `lib/crypto-self-check.ts` | quick-crypto | 開 app 時；CI 在模擬器裡（`mobile-crypto.yml`） |
+| 同一支測試（vitest 瀏覽器模式，repo 根的 `npm run test:browser`） | Chrome 與 Safari 內建的 | 每次推程式（`test.yml`） |
 
-**只有第三列驗得到真正的風險。** 前兩列守的是另一件事：標準答案不准漂。
+**後兩列跑的才是使用者手上那一份。** 前兩列守的是另一件事：標準答案不准漂。
 
 對不上的時候不要繞路——把差在哪裡（哪一種明文、差在哪個位元組）記進
 `.scratch/rn-rewrite/issues/05-crypto-golden-vectors.md` 的 `## Comments`。那是重新評估

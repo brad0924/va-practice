@@ -72,3 +72,38 @@ Node 的 webcrypto 與瀏覽器的 `crypto.subtle` 實作的是同一份 W3C Web
 - [ ] 同一張標答表在真的瀏覽器裡跑過，六列全過
 - [ ] 故意把一列標答改壞，這一趟真的紅燈（不能只驗綠燈那一半）
 - [ ] 現有的兩趟 Node 測試照常，一支都沒被拿掉
+
+## Comments
+
+### 2026-11-05 待決的三題，維護者拍板
+
+- **瀏覽器：Chrome 加真的 Safari。** 不跑 Firefox，也不用測試工具自帶的 WebKit，因為那不是 Safari 本人。
+- **工具：Vitest 瀏覽器模式**（`@vitest/browser@3.2.7`）。原本打算配 playwright，為了開真 Safari 改配 `webdriverio`。
+- **流程：併進 `test.yml`**，新增 `browser` job。Safari 只有 macOS 開得起來，所以這個 job 跑在 `macos-latest`。
+
+### 2026-11-05 實作
+
+- 設定在 `vitest.browser.config.ts`，指令是 `npm run test:browser`。
+- **直接重用 `core/lib/cloud-crypto-vectors.test.ts`，沒有另寫測試。** 它一列呼叫一次 `checkVector()`，
+  不走票面寫的 `checkAllVectors()`。後者也只是逐列叫同一支；這樣哪一列壞了會直接顯示那一列的名字。
+- 這一趟不擋部署：`deploy.yml` 只跑 `npm test`，沒有改。
+
+### 2026-11-05 本機結果（Windows，Chrome 155）
+
+- **綠燈：** 9 條全過，含六列標答。`huge-backup` 動工前試跑約 0.6 秒，60 秒的逾時綽綽有餘。
+- **`encryptWithFixedIv`：** 在瀏覽器裡行得通。`getRandomValues` 可覆寫，還原後抽到的值每次不同。
+- **紅燈：** 把 `emoji` 的 `payloadSha256` 第一個字改掉，那一列失敗、其餘 8 條通過，退出碼 1。
+  驗完用 `git checkout` 還原，`git status` 裡沒有標答表。
+- **`npm test`：** 動工前與動工後都是 45 個檔、972 條全過。
+
+**Safari 這一半還沒有證據**，要 push 之後看 CI。
+
+### 2026-11-05 與票面不符、以及踩到的事
+
+- 票面的表把網頁版的實作寫成「瀏覽器的 `crypto.subtle`」，但沒有分瀏覽器。實際上這一趟只涵蓋 Chrome 系與 Safari，
+  **Firefox 使用者仍然沒有人驗**。這是維護者的決定，不是漏掉。
+- **Safari 沒有無頭模式**，`@vitest/browser` 3.2.7 開無頭會直接丟例外，所以設定寫 `headless: false`。
+- **本機第一次跑可能卡 60 秒然後逾時。** `webdriverio` 自動下載 `chromedriver` 後，在 node 26 上解壓那一步沒有做完，
+  留下一個沒有 `chromedriver.exe` 的資料夾，下一趟直接報錯。手動解壓只要 1 秒，所以不是防毒或網路。CI 用 node 22，那邊還沒驗。
+- **Chrome 更新下載好但還沒重開時，版本會配錯。** 工具抓了 157 版的 `chromedriver`，實際跑的卻是 155 版，報
+  `session not created`。本機解法是設環境變數 `CHROMEDRIVER_PATH` 指向配對的版本，不必改設定檔。

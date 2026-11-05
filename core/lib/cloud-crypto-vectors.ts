@@ -7,15 +7,16 @@
  * React Native 上沒有那個東西，換成 `react-native-quick-crypto` 補一份。
  * **換掉之後加出來的東西，網頁版還解不解得開？** 這一支就是在問這個。
  *
- * **它不屬於任何一個執行環境。** 三個地方各跑一次，跑的是同一份程式碼、同一張表：
+ * **它不屬於任何一個執行環境。** 四個地方各跑一次，跑的是同一份程式碼、同一張表：
  *
  * | 誰跑 | 用哪一套加解密 | 什麼時候 |
  * | --- | --- | --- |
  * | `cloud-crypto-vectors.test.ts`（vitest，repo 根的 `npm test`） | Node 內建的 | 每次推程式 |
  * | 同一支測試（jest，`mobile/npm test`） | Node 內建的 | 本機 |
  * | `mobile/lib/crypto-self-check.ts`（真的裝在手機上那一份） | quick-crypto | 開 app 時、CI 的模擬器裡 |
+ * | 同一支測試（vitest 瀏覽器模式，`npm run test:browser`） | Chrome 與 Safari 內建的 | 每次推程式 |
  *
- * 只有第三列驗得到真正的風險。前兩列守的是另一件事：**標答表不准漂**——
+ * 後兩列跑的才是使用者手上那一份。前兩列守的是另一件事：**標答表不准漂**——
  * 有人動到 `cloud-crypto.ts` 就當場紅燈。
  *
  * 表本身不要手改，它由 `scripts/generate-crypto-vectors.mjs` 產生。
