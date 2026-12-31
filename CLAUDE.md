@@ -6,7 +6,7 @@ JLPT 單字複習工具。純前端閃卡應用，卡片收在使用者自建的
 
 ### Issue tracker
 
-Issue 與 spec 以 markdown 檔案存放在 `.scratch/<feature>/`，跟著版控走。See `docs/agents/issue-tracker.md`.
+Issue 與 spec 放在 GitHub Issues；切換前的舊票留在 `.scratch/<feature>/` 當歷史紀錄，不再新增。See `docs/agents/issue-tracker.md`。
 
 ### Triage labels
 
