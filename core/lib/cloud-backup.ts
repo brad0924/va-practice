@@ -23,8 +23,7 @@ import { AppError, toMessage } from './app-error';
 import type { AppData } from './types';
 import { blank, type StorageLike } from './storage';
 import { deriveKeys, encrypt, decrypt, isRemoteNewer, type CloudKeys } from './cloud-crypto';
-
-const DATABASE = 'https://va-practice-default-rtdb.asia-southeast1.firebasedatabase.app';
+import { FIREBASE_DATABASE } from './firebase';
 
 /** 記住暱稱與密碼的地方。能讀這裡的人本來就讀得到全部的卡片與進度，不吃虧。 */
 export const CREDENTIALS_KEY = 'va-practice:cloud';
@@ -194,7 +193,7 @@ export function createCloudBackup(hooks: CloudBackupHooks): CloudBackup {
   let blocked = false;
 
   async function readOpen(keys: CloudKeys): Promise<RemoteOpen | null> {
-    const response = await hooks.fetch(`${DATABASE}/backups/${keys.path}/open.json`);
+    const response = await hooks.fetch(`${FIREBASE_DATABASE}/backups/${keys.path}/open.json`);
     if (!response.ok) throw new AppError('cloud.readFailed', { status: response.status });
     const body: unknown = await response.json();
     if (typeof body !== 'object' || body === null) return null;
@@ -212,7 +211,7 @@ export function createCloudBackup(hooks: CloudBackupHooks): CloudBackup {
     // 送出去也是被安全規則擋下來，不如在這裡就攔住：省一趟白跑的網路，
     // 也才有機會講一句人話——雲端回的只會是一個狀態碼。
     if (payload.length > CLOUD_PAYLOAD_LIMIT) throw new TooLarge();
-    const response = await hooks.fetch(`${DATABASE}/backups/${keys.path}.json`, {
+    const response = await hooks.fetch(`${FIREBASE_DATABASE}/backups/${keys.path}.json`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({

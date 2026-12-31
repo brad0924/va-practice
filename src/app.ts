@@ -1,5 +1,6 @@
 import { cardsInBooks, createStore, type ImportResult } from '@core/lib/storage';
 import { createCloudBackup, type CloudBackup } from '@core/lib/cloud-backup';
+import { createAccessCode, type AccessCode } from '@core/lib/access-code';
 import { createGeminiKey, type GeminiKey } from '@core/lib/gemini-key';
 import { createBookPicks, createSpellingBooks, QUIZ_BOOKS_KEY, type BookPicks } from '@core/lib/spelling-books';
 import type { Round } from '@core/lib/spelling';
@@ -28,6 +29,8 @@ export interface App {
   readonly queue: Queue;
   /** 雲端備份。未登入時所有操作都是靜默的，一個網路請求都不發。 */
   readonly cloud: CloudBackup;
+  /** 存取代碼。未產生時所有操作都是靜默的，一個網路請求都不發（spec #2）。 */
+  readonly accessCode: AccessCode;
   /** 使用者自備的 Gemini 金鑰。只留在這台裝置，不上雲也不進匯出檔。 */
   readonly gemini: GeminiKey;
   /** 拼字挑了哪幾本。同樣只留在這台裝置，不進 `AppData`、不上雲（`ADR-0021`）。 */
@@ -121,6 +124,7 @@ export function start(root: HTMLElement): void {
   let revealed = false;
   let render: () => void = () => {};
 
+  const syncStatus = createSyncStatus(document.body);
   const cloud = createCloudBackup({
     storage: localStorage,
     // bind 不可省：fetch 被拆下來單獨呼叫時瀏覽器會丟 Illegal invocation。
@@ -135,7 +139,7 @@ export function start(root: HTMLElement): void {
       data.updatedAt = updatedAt;
       store.save(data);
     },
-    onStatus: createSyncStatus(document.body),
+    onStatus: syncStatus.cloud,
 
     /**
      * 登入時雲端那份會整份蓋掉本機這份，先問一句（`ADR-0020`）。
@@ -163,8 +167,17 @@ export function start(root: HTMLElement): void {
       }),
   });
 
+  const accessCode = createAccessCode({
+    storage: localStorage,
+    fetch: fetch.bind(window),
+    onStatus: syncStatus.accessCode,
+  });
+
   // 離線時累積下來的那一份，恢復連線就補上去。
-  window.addEventListener('online', () => cloud.retry());
+  window.addEventListener('online', () => {
+    cloud.retry();
+    accessCode.retry();
+  });
 
   const app: App = {
     get data() {
@@ -177,6 +190,7 @@ export function start(root: HTMLElement): void {
       return revealed;
     },
     cloud,
+    accessCode,
     gemini: createGeminiKey(localStorage),
     spellingBooks: createSpellingBooks(localStorage),
     quizBooks: createBookPicks(localStorage, QUIZ_BOOKS_KEY),
@@ -253,6 +267,7 @@ export function start(root: HTMLElement): void {
       reload();
       // 匯入也是一次本機資料變動。不推上去的話，下次開 app 會被雲端那份蓋回去。
       cloud.push(data);
+      accessCode.push(data);
     },
 
     // 與 importBackup 同一條路：store 已經寫回本機，這裡補上重讀與推雲端兩步。
@@ -261,6 +276,7 @@ export function start(root: HTMLElement): void {
       const result = store.importWords(text, bookId);
       reload();
       cloud.push(data);
+      accessCode.push(data);
       return result;
     },
 
@@ -361,6 +377,7 @@ export function start(root: HTMLElement): void {
   function persist(): void {
     store.save(data);
     cloud.push(data);
+    accessCode.push(data);
   }
 
   // 先解除上一個畫面的鍵盤處理器，再建立新畫面——順序反過來的話，
@@ -394,6 +411,8 @@ export function start(root: HTMLElement): void {
 
   // 畫面先出來，雲端在背後追。沒登入的話這一步什麼都不做。
   cloud.begin(data);
+  // 存取代碼上次上傳失敗欠的那一份，開 app 就補上；沒欠帳則靜默。
+  accessCode.begin(data);
 }
 
 /** 兩份卡片是不是同一批。順序不算：洗牌與勾選的先後都不是內容的改變。 */

@@ -176,6 +176,18 @@ const ja: typeof zhHant = {
   'data.geminiClear': 'キーを消去',
   'data.geminiLabel': 'キー',
   'data.geminiSave': 'キーを保存',
+
+  'data.accessCodeTitle': 'アクセスコード',
+  'data.accessCodeHint':
+    'コードを生成して外部のアシスタントに渡すと、ニックネームとパスワードなしでデータ全体を取得し、' +
+    'カードを追加できます。コードはデータ全体の鍵と同じです。持っている人は全てのカードと進捗を読めて、' +
+    '全体を上書きもできるので、信頼できるアシスタントにだけ渡してください。',
+  'data.accessCodeGenerate': 'コードを生成',
+  'data.accessCodeGenerating': '生成中…',
+  'data.accessCodeCopy': 'コードをコピー',
+  'data.accessCodeCopied': 'コピーしました',
+  'data.accessCodeCopyFailed': 'コピーに失敗しました。手動で選択してコピーしてください',
+  'data.accessCodeUploadFailedSaved': 'コードはこの端末に保存済みです。失敗したアップロードは後で自動的に再送されます。',
   'data.reminderTitle': '毎日のリマインド',
   'data.reminderToggle': '毎日リマインドする、',
   'data.reminderTime': '通知時刻',
@@ -224,6 +236,7 @@ const ja: typeof zhHant = {
   'cloud.readFailed': 'クラウドの読み取りに失敗しました（{status}）',
   'cloud.writeFailed': 'クラウドへの書き込みに失敗しました（{status}）',
   'cloud.noTimestamp': 'クラウドがタイムスタンプを返しませんでした',
+  'accessCode.rejected': 'アクセスコードがクラウドに拒否され、アップロードされませんでした',
   'cloud.credentialsRequired': 'ニックネームとパスワードの両方を入力してください。',
   'cloud.newPasswordRequired': '新しいパスワードを入力してください。',
   'cloud.notSignedIn': 'ログインしていないため、パスワードを変更できません。',
