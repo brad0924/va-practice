@@ -28,14 +28,27 @@ export interface CloudKeys {
  * 暱稱當作 salt，同一組密碼在不同暱稱下派生出的值互不相同。
  */
 export async function deriveKeys(nickname: string, password: string): Promise<CloudKeys> {
-  const material = await crypto.subtle.importKey('raw', utf8(password), 'PBKDF2', false, ['deriveBits']);
+  return derive(`va-practice:${nickname}`, password, nickname);
+}
+
+/**
+ * 存取代碼的派生：代碼本身就是秘密，salt 用固定字串與雲端備份區隔，
+ * 同一串字拿去當密碼與當代碼，派生出的指紋與金鑰互不相同。
+ * 路徑是代碼的雜湊，代碼原文不進雲端路徑。
+ */
+export async function deriveCodeKeys(code: string): Promise<CloudKeys> {
+  return derive('va-practice:access-code', code, code);
+}
+
+async function derive(salt: string, secret: string, pathSource: string): Promise<CloudKeys> {
+  const material = await crypto.subtle.importKey('raw', utf8(secret), 'PBKDF2', false, ['deriveBits']);
   // 一次派生 64 位元組再對半切。PBKDF2 的兩個區塊各自是獨立的雜湊鏈，
   // 拿到其中一半推不出另一半，指紋因此不會賠上金鑰。
   const bits = new Uint8Array(
     await crypto.subtle.deriveBits(
       {
         name: 'PBKDF2',
-        salt: utf8(`va-practice:${nickname}`),
+        salt: utf8(salt),
         iterations: ITERATIONS,
         hash: 'SHA-256',
       },
@@ -45,7 +58,7 @@ export async function deriveKeys(nickname: string, password: string): Promise<Cl
   );
 
   return {
-    path: await sha256Hex(nickname),
+    path: await sha256Hex(pathSource),
     fingerprint: toHex(bits.slice(32)),
     key: await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']),
   };

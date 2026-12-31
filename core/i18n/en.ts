@@ -190,6 +190,18 @@ const en: typeof zhHant = {
   // 這一格寫全 `API key` 而不是 `Key`，兩者就分得開。
   'data.geminiLabel': 'API key',
   'data.geminiSave': 'Save key',
+
+  'data.accessCodeTitle': 'Access code',
+  'data.accessCodeHint':
+    'Generate a code and give it to an external assistant so it can fetch your whole data and add cards for you, ' +
+    'without your nickname and password. The code is a key to the whole data: anyone holding it can read ' +
+    'all your cards and progress and overwrite everything, so only give it to an assistant you trust.',
+  'data.accessCodeGenerate': 'Generate code',
+  'data.accessCodeGenerating': 'Generating…',
+  'data.accessCodeCopy': 'Copy code',
+  'data.accessCodeCopied': 'Copied',
+  'data.accessCodeCopyFailed': 'Copy failed, please select and copy manually',
+  'data.accessCodeUploadFailedSaved': 'The code is saved on this device; the failed upload will be retried automatically.',
   'data.reminderTitle': 'Daily reminder',
   'data.reminderToggle': 'Remind me every day',
   'data.reminderTime': 'at',
@@ -238,6 +250,7 @@ const en: typeof zhHant = {
   'cloud.readFailed': 'Could not read from the cloud ({status})',
   'cloud.writeFailed': 'Could not write to the cloud ({status})',
   'cloud.noTimestamp': 'The cloud did not return a timestamp',
+  'accessCode.rejected': 'The access code was rejected by the cloud, nothing was uploaded',
   'cloud.credentialsRequired': 'Both nickname and password have to be filled in.',
   'cloud.newPasswordRequired': 'The new password has to be filled in.',
   'cloud.notSignedIn': 'Not signed in, so the password cannot be changed.',

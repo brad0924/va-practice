@@ -34,7 +34,7 @@ export function dataView(app: App): HTMLElement {
   // 單字本擺最上面：它是這一頁的主角，其餘幾區都是設定好就很久不再碰的東西。
   // 介面語言排在那幾區之首：語言是「app 用什麼話跟你說」，比底下三區都基礎，
   // 而看不懂畫面的人來找語言選單時，越上面越容易找到（spec 決定十）。
-  main.append(booksSection(app), langSection(app), cloudSection(app), geminiSection(app), fileSection(app));
+  main.append(booksSection(app), langSection(app), cloudSection(app), geminiSection(app), accessCodeSection(app), fileSection(app));
 
   screen.append(header, main);
   return screen;
@@ -258,6 +258,89 @@ function geminiSection(app: App): HTMLElement {
   });
 
   section.append(form);
+  return section;
+}
+
+
+/**
+ * 存取代碼：產生後顯示代碼與複製鈕，讓維護者貼給外部助理（spec #2）。
+ * 與 Gemini 金鑰不同，代碼必須看得到才貼得出去，因此明文顯示；
+ * 它等同整份資料的鑰匙，說明文字把這件事講在前面。
+ * 重新產生撤銷舊碼是後續票（#5），這裡不提供。
+ */
+/**
+ * 產生代碼上傳失敗的那句錯誤，要活過 showData() 的重畫。
+ * 重畫會把整個畫面換掉，錯誤字寫在舊畫面上等於沒寫——使用者看到代碼出現，
+ * 會以為一切成功。先寄放在這裡，重畫後的那一段把它顯示出來，用過即清。
+ */
+let accessCodeGenerateError: string | null = null;
+
+function accessCodeSection(app: App): HTMLElement {
+  const section = el('section', 'section');
+  section.append(el('h2', 'section-title', t('data.accessCodeTitle')));
+
+  const existing = app.accessCode.code();
+  if (existing !== null) {
+    const code = el('input', 'field');
+    code.type = 'text';
+    code.readOnly = true;
+    code.value = existing;
+    const status = el('p', 'status');
+    const generateError = accessCodeGenerateError;
+    accessCodeGenerateError = null;
+    section.append(
+      el('p', 'hint', t('data.accessCodeHint')),
+      ...(generateError === null
+        ? []
+        : [el('p', 'error', generateError), el('p', 'hint', t('data.accessCodeUploadFailedSaved'))]),
+      code,
+      el(
+        'div',
+        'form-actions',
+        button('secondary', t('data.accessCodeCopy'), () => {
+          code.select();
+          // clipboard 可能不存在（非安全來源）或被拒絕，兩種都要講，
+          // 不能讓使用者以為複製好了。選取已經先做好，手動複製是後路。
+          void (async () => {
+            try {
+              if (!navigator.clipboard) throw new Error('clipboard unavailable');
+              await navigator.clipboard.writeText(existing);
+              status.classList.remove('error');
+              status.textContent = t('data.accessCodeCopied');
+            } catch {
+              status.classList.add('error');
+              status.textContent = t('data.accessCodeCopyFailed');
+            }
+          })();
+        }),
+      ),
+      status,
+    );
+    return section;
+  }
+
+  const error = el('p', 'error');
+  const generate = button('primary', t('data.accessCodeGenerate'), () => {
+    generate.disabled = true;
+    generate.textContent = t('data.accessCodeGenerating');
+    error.textContent = '';
+    void app.accessCode
+      .generate(app.data)
+      .then(() => app.showData())
+      .catch((reason: unknown) => {
+        // 代碼已存本機、上傳失敗：重畫成已產生的樣子，錯誤寄放給重畫後那一段顯示，
+        // 不能看起來像成功。
+        if (app.accessCode.code() !== null) {
+          accessCodeGenerateError = toMessage(reason);
+          app.showData();
+          return;
+        }
+        error.textContent = toMessage(reason);
+        generate.disabled = false;
+        generate.textContent = t('data.accessCodeGenerate');
+      });
+  });
+  section.append(el('p', 'hint', t('data.accessCodeHint')), error, el('div', 'form-actions', generate));
   return section;
 }
 

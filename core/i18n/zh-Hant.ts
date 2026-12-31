@@ -220,6 +220,18 @@ export default {
   'data.geminiLabel': '金鑰',
   'data.geminiSave': '儲存金鑰',
 
+  // ── 資料畫面：存取代碼那一區 ──────────────────────────────────
+  'data.accessCodeTitle': '存取代碼',
+  'data.accessCodeHint':
+    '產生一組代碼貼給外部助理，它就能用代碼拿到整份資料幫你新增卡片，不必給它暱稱密碼。' +
+    '代碼等同整份資料的鑰匙：拿到代碼的人能讀全部卡片與進度，也能整份覆寫，請只給你信任的助理。',
+  'data.accessCodeGenerate': '產生代碼',
+  'data.accessCodeGenerating': '產生中…',
+  'data.accessCodeCopy': '複製代碼',
+  'data.accessCodeCopied': '已複製',
+  'data.accessCodeCopyFailed': '複製失敗，請手動選取複製',
+  'data.accessCodeUploadFailedSaved': '代碼已存好在這台裝置，上傳失敗的那份之後會自動補傳。',
+
   // ── 資料畫面：每日提醒那一區 ──────────────────────────────────
   'data.reminderTitle': '每日提醒',
   'data.reminderToggle': '每天提醒我，',
@@ -289,6 +301,7 @@ export default {
   'cloud.readFailed': '讀取雲端失敗（{status}）',
   'cloud.writeFailed': '寫入雲端失敗（{status}）',
   'cloud.noTimestamp': '雲端沒有回覆時間戳',
+  'accessCode.rejected': '存取代碼被雲端拒絕，資料沒有上傳',
   'cloud.credentialsRequired': '暱稱與密碼都要填。',
   'cloud.newPasswordRequired': '新密碼要填。',
   'cloud.notSignedIn': '尚未登入，無法換密碼。',

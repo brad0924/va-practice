@@ -11,7 +11,7 @@
  * - 切完之後畫面真的重畫。那條接線在 `app.ts`，由 `app.test.ts` 從開機演一次。
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { App } from '../app';
 import { dataView } from './data-view';
 import { setLang, t, type LangChoice } from '@core/i18n';
@@ -26,6 +26,7 @@ function mountData(onSetLang: (choice: LangChoice) => void = () => {}): HTMLElem
     data: { version: 3, books: [], cards: [], scopes: { review: [], list: [], stats: [] }, updatedAt: 0 },
     cloud: { nickname: () => null },
     gemini: { read: () => null },
+    accessCode: { code: () => null },
     setLang: onSetLang,
   } as unknown as App;
 
@@ -52,6 +53,7 @@ describe('介面語言那一段', () => {
       t('data.langTitle'),
       t('data.cloudTitle'),
       t('data.geminiTitle'),
+      t('data.accessCodeTitle'),
       t('data.fileTitle'),
     ]);
   });
@@ -88,5 +90,56 @@ describe('介面語言那一段', () => {
     select.dispatchEvent(new Event('change'));
 
     expect(chosen).toEqual(['en']);
+  });
+});
+
+describe('存取代碼那一段', () => {
+  function mountAccess(accessCode: unknown, showData: () => void = () => {}): HTMLElement {
+    const app = {
+      data: { version: 3, books: [], cards: [], scopes: { review: [], list: [], stats: [] }, updatedAt: 0 },
+      cloud: { nickname: () => null },
+      gemini: { read: () => null },
+      accessCode,
+      setLang: () => {},
+      showData,
+    } as unknown as App;
+    const screen = dataView(app);
+    document.body.replaceChildren(screen);
+    return screen;
+  }
+
+  it('產生上傳失敗：重畫後錯誤還在，代碼已存本機講清楚', async () => {
+    let code: string | null = null;
+    const accessCode = {
+      code: () => code,
+      generate: async () => {
+        code = 'abc123';
+        throw new Error('上傳失敗訊息');
+      },
+    };
+    let screen = mountAccess(accessCode, () => {
+      screen = mountAccess(accessCode);
+    });
+    const generate = [...screen.querySelectorAll('button')].find(
+      (b) => b.textContent === t('data.accessCodeGenerate'),
+    )!;
+    generate.click();
+    await vi.waitFor(() => expect(screen.textContent).toContain('上傳失敗訊息'));
+    expect(screen.textContent).toContain(t('data.accessCodeUploadFailedSaved'));
+    const input = [...screen.querySelectorAll('input')].find((i) => i.value === 'abc123');
+    expect(input).toBeDefined();
+  });
+
+  it('複製失敗顯示失敗狀態字', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error('denied')) },
+    });
+    const screen = mountAccess({ code: () => 'abc123' });
+    const copy = [...screen.querySelectorAll('button')].find(
+      (b) => b.textContent === t('data.accessCodeCopy'),
+    )!;
+    copy.click();
+    await vi.waitFor(() => expect(screen.textContent).toContain(t('data.accessCodeCopyFailed')));
   });
 });
